@@ -1,0 +1,97 @@
+<app-auth-shell
+  headline="Back in the Game."
+  sub="Log in to see your favorites, track orders and check out faster. Your next move is waiting."
+>
+  <div class="auth-wrap">
+    <div class="auth-kicker">Welcome back</div>
+    <h1 class="auth-title">Log in.</h1>
+    <p class="auth-text">Good to see you again. Enter your details to continue.</p>
+
+    <form class="auth-form" novalidate (submit)="submit($event)">
+      @if (authError()) {
+        <div class="alert err" role="alert">
+          <app-icon name="alert" />
+          <div>{{ authError() }}</div>
+        </div>
+      }
+
+      <div class="field">
+        <label for="login-email">Email address</label>
+        <input
+          id="login-email"
+          class="input"
+          [class.invalid]="show('email')"
+          type="email"
+          name="email"
+          autocomplete="email"
+          placeholder="you@example.com"
+          [value]="email()"
+          (input)="setEmail($event)"
+          [attr.aria-invalid]="show('email')"
+        />
+        @if (show('email')) {
+          <span class="err">{{ errors().email }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="login-password">Password</label>
+        <div class="input-wrap">
+          <input
+            id="login-password"
+            class="input"
+            [class.invalid]="show('password')"
+            [type]="showPassword() ? 'text' : 'password'"
+            name="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            [value]="password()"
+            (input)="setPassword($event)"
+            [attr.aria-invalid]="show('password')"
+          />
+          <button
+            class="input-btn"
+            type="button"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            [title]="showPassword() ? 'Hide password' : 'Show password'"
+          >
+            <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" />
+          </button>
+        </div>
+        @if (show('password')) {
+          <span class="err">{{ errors().password }}</span>
+        }
+      </div>
+
+      <div class="row-between">
+        <label class="check-row">
+          <input type="checkbox" name="remember" [checked]="remember()" (change)="setRemember($event)" />
+          <span class="box"><app-icon name="check" /></span>
+          Remember me
+        </label>
+        <a class="forgot-link" routerLink="/forgot-password" [queryParams]="{ email: email() }">
+          Forgot password?
+        </a>
+      </div>
+
+      <button class="btn primary block lg" type="submit">
+        Log in
+        <app-icon name="arrow-right" />
+      </button>
+
+      <div class="demo-hint">
+        <b>Demo account:</b> ziad@example.com · stryde123
+        <button type="button" (click)="fillDemo()">Fill demo account</button>
+      </div>
+
+      <div class="or">or</div>
+      <app-google-signin (signedIn)="completeGoogle($event)" />
+    </form>
+
+    <div class="auth-foot">
+      New to STRYDE?
+      <a routerLink="/signup">Create account</a>
+    </div>
+  </div>
+</app-auth-shell>

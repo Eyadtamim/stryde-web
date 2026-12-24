@@ -1,0 +1,215 @@
+<div class="page-enter">
+  <section class="ai-hero">
+    <div class="ai-h">
+      <h1>STRYDE AI <em>Stylist</em></h1>
+      <p>
+        Tell me where you're headed, your budget or what's already in your wardrobe — I'll build a look
+        that fits, using your Fit Profile.
+      </p>
+    </div>
+    <div class="ai-pillpage">
+      <span class="pill">Personalized for you</span>
+      <small>Fit profile · {{ fitAccuracy() }}% match</small>
+    </div>
+  </section>
+
+  <div class="ai-grid">
+    <section class="chat-card" aria-label="Chat with STRYDE AI Stylist">
+      <div class="chat-head">
+        <div class="chat-avatar"><app-icon name="sparkle" /></div>
+        <div>
+          <b>STRYDE AI Stylist</b>
+          <small><i></i> {{ typing() ? 'Typing…' : 'Online · replies instantly' }}</small>
+        </div>
+        <span class="ch-tag">Session 01</span>
+      </div>
+
+      <div class="chat-body" #chatBody aria-live="polite">
+        <div class="qchips" aria-label="Quick prompts">
+          @for (chip of quickPrompts; track chip) {
+            <button class="qchip" type="button" [disabled]="typing()" (click)="ask(chip)">{{ chip }}</button>
+          }
+        </div>
+
+        @for (m of messages(); track m.id) {
+          @if (m.role === 'user') {
+            <div class="bubble user">{{ m.text }}</div>
+          } @else {
+            <div class="bubble ai">
+              @if (m.lead) {
+                <b>{{ m.lead }}</b>
+              }{{ m.text }}
+
+              @if (m.outfit; as outfit) {
+                <div class="outfit-card">
+                  <div class="outfit-head">{{ outfit.name }}</div>
+                  @for (item of outfit.items; track item.productId) {
+                    <div class="outfit-item">
+                      <a class="oi-img" [routerLink]="['/product', item.slug]" [attr.aria-label]="'View ' + item.name">
+                        <img [src]="item.image" [alt]="item.name" />
+                      </a>
+                      <div class="oi-body">
+                        <a [routerLink]="['/product', item.slug]"><b>{{ item.name }}</b></a>
+                        <small>Size {{ item.size }} · {{ item.color }}</small>
+                      </div>
+                      <span class="oi-price">{{ money(item.price) }}</span>
+                    </div>
+                  }
+                  <div class="outfit-foot">
+                    <span>{{ outfitFooter(outfit) }}</span>
+                    @if (isAdded(m.id)) {
+                      <button class="btn ghost" type="button" disabled>
+                        <app-icon name="check" />
+                        Added to bag
+                      </button>
+                    } @else {
+                      <button class="btn primary" type="button" (click)="addOutfit(m.id, outfit)">
+                        Add all to bag
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        @if (typing()) {
+          <div class="typing" role="status">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            Stylist is putting a look together…
+          </div>
+        }
+      </div>
+
+      <form class="chat-input" (submit)="send($event)">
+        <input
+          #chatInput
+          class="input"
+          type="text"
+          name="message"
+          placeholder="Ask your stylist anything..."
+          autocomplete="off"
+          aria-label="Message the AI stylist"
+          [value]="input()"
+          (input)="onInput($event)"
+          [disabled]="typing()"
+        />
+        <button
+          class="chat-send"
+          type="submit"
+          [disabled]="!input().trim() || typing()"
+          aria-label="Send message"
+        >
+          <app-icon name="send" />
+        </button>
+      </form>
+    </section>
+
+    <aside aria-label="Fit profile and prompts">
+      <div class="panel-card">
+        <div class="panel-title">
+          Your fit profile
+          <button class="pt-action" type="button" (click)="editFit()">
+            {{ editOpen() ? 'Close' : 'Edit' }}
+          </button>
+        </div>
+        <div class="fit-chips">
+          <span class="fit-chip">Height <b>{{ fit().height }} cm</b></span>
+          <span class="fit-chip">Weight <b>{{ fit().weight }} kg</b></span>
+          <span class="fit-chip">Usual size <b>{{ fit().usualSize }}</b></span>
+          <span class="fit-chip">Fit <b>{{ fit().fit }}</b></span>
+        </div>
+
+        <div class="meter-row">
+          <div class="ml"><span>Fit accuracy</span><b>{{ fitAccuracy() }}%</b></div>
+          <div class="meter" role="meter" [attr.aria-valuenow]="fitAccuracy()" aria-valuemin="0" aria-valuemax="100" aria-label="Fit accuracy">
+            <i [style.width.%]="fitAccuracy()"></i>
+          </div>
+        </div>
+        <div class="meter-row">
+          <div class="ml"><span>Style match</span><b>{{ styleMatch() }}%</b></div>
+          <div class="meter" role="meter" [attr.aria-valuenow]="styleMatch()" aria-valuemin="0" aria-valuemax="100" aria-label="Style match">
+            <i [style.width.%]="styleMatch()"></i>
+          </div>
+        </div>
+
+        @if (editOpen()) {
+          <form class="fit-edit" novalidate (submit)="saveFit($event)">
+            <div class="field">
+              <label for="fit-height">Height (cm)</label>
+              <input
+                id="fit-height"
+                class="input"
+                type="number"
+                inputmode="numeric"
+                min="120"
+                max="230"
+                [value]="fitDraft().height"
+                (input)="setFitDraft('height', $event)"
+              />
+            </div>
+            <div class="field">
+              <label for="fit-weight">Weight (kg)</label>
+              <input
+                id="fit-weight"
+                class="input"
+                type="number"
+                inputmode="numeric"
+                min="30"
+                max="200"
+                [value]="fitDraft().weight"
+                (input)="setFitDraft('weight', $event)"
+              />
+            </div>
+            <div class="field">
+              <label for="fit-size">Usual size</label>
+              <select id="fit-size" class="input" (change)="setFitDraft('usualSize', $event)">
+                @for (size of sizes; track size) {
+                  <option [value]="size" [selected]="fitDraft().usualSize === size">{{ size }}</option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label for="fit-pref">Preferred fit</label>
+              <select id="fit-pref" class="input" (change)="setFitDraft('fit', $event)">
+                @for (f of fits; track f) {
+                  <option [value]="f" [selected]="fitDraft().fit === f">{{ f }}</option>
+                }
+              </select>
+            </div>
+            @if (fitError()) {
+              <div class="alert err fe-actions" role="alert">
+                <app-icon name="alert" />
+                <div>{{ fitError() }}</div>
+              </div>
+            }
+            <div class="fe-actions">
+              <button class="btn primary sm" type="submit">Save fit</button>
+              <button class="btn outline sm" type="button" (click)="cancelFit()">Cancel</button>
+            </div>
+          </form>
+        }
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">Trending prompts</div>
+        @for (prompt of trendingPrompts; track prompt) {
+          <button class="prompt-row" type="button" [disabled]="typing()" (click)="ask(prompt)">
+            <span>{{ prompt }}</span>
+            <span>Ask →</span>
+          </button>
+        }
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">Privacy</div>
+        <p class="privacy-note">
+          Your measurements and style preferences are used only to personalize your recommendations. You
+          can reset or delete your Fit Profile anytime from
+          <a class="lnk" routerLink="/profile" [queryParams]="{ tab: 'settings' }">Settings</a>.
+        </p>
+      </div>
+    </aside>
+  </div>
+</div>

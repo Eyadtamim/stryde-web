@@ -1,0 +1,123 @@
+<div class="confirm-wrap page-enter">
+  @if (order(); as o) {
+    <div class="confirm-card">
+      <div class="confirm-icon"><app-icon name="check" /></div>
+      <div class="confirm-kicker">Order #{{ o.id }} · {{ o.status }}</div>
+      <h1 class="confirm-title">Order Confirmed</h1>
+      <p class="confirm-text">
+        Thanks, {{ o.shipping.firstName }}. Your order is in. A receipt is on its way to
+        <b>{{ o.email }}</b> — we'll email tracking as soon as it ships.
+      </p>
+
+      <div class="confirm-info">
+        <div class="ci-box">
+          <small>Delivery</small>
+          <b>{{ o.deliveryLabel }}</b>
+          <span>
+            {{ o.deliveryEstimate }}<br />
+            {{ o.shippingCost === 0 ? 'Free' : money(o.shippingCost) }}
+          </span>
+        </div>
+        <div class="ci-box">
+          <small>Shipping to</small>
+          <b>{{ o.shipping.firstName }} {{ o.shipping.lastName }}</b>
+          <span>
+            {{ o.shipping.street }}@if (o.shipping.apt) {, {{ o.shipping.apt }}}<br />
+            {{ o.shipping.city }}@if (o.shipping.governorate) {, {{ o.shipping.governorate }}}
+            {{ o.shipping.postalCode }}, {{ o.shipping.country }}
+          </span>
+        </div>
+        <div class="ci-box">
+          <small>Payment</small>
+          <b>{{ o.paymentLabel }}</b>
+          <span>Paid {{ money(o.total) }}<br />Secured by 256-bit SSL</span>
+        </div>
+      </div>
+
+      <div class="confirm-items">
+        @for (item of o.items; track item.productId + item.size + item.color) {
+          <div class="confirm-item">
+            <div class="sum-thumb">
+              <a [routerLink]="['/product', item.slug]" [attr.aria-label]="'View ' + item.name">
+                <img [src]="item.image" [alt]="item.name" />
+              </a>
+            </div>
+            <div class="si-body">
+              <a class="si-name" [routerLink]="['/product', item.slug]">{{ item.name }}</a>
+              <div class="si-meta">Size {{ item.size }} · {{ item.color }} · Qty {{ item.qty }}</div>
+            </div>
+            <span class="si-price">{{ lineTotal(item.price, item.qty) }}</span>
+          </div>
+        }
+        <div class="divider" style="margin: 12px 0 8px"></div>
+        <div class="sum-line"><span>Subtotal</span><b>{{ money(o.subtotal) }}</b></div>
+        @if (o.discount > 0) {
+          <div class="sum-line discount">
+            <span>Discount @if (o.promoCode) { ({{ o.promoCode }}) }</span>
+            <b>−{{ money(o.discount) }}</b>
+          </div>
+        }
+        <div class="sum-line">
+          <span>Shipping ({{ o.delivery === 'express' ? 'Express' : 'Standard' }})</span>
+          <b>{{ o.shippingCost === 0 ? 'Free' : money(o.shippingCost) }}</b>
+        </div>
+        <div class="sum-total">
+          <span>Total paid</span>
+          <span>{{ money(o.total) }}</span>
+        </div>
+      </div>
+
+      <div class="confirm-actions">
+        <button
+          class="btn primary lg"
+          type="button"
+          [attr.aria-expanded]="tracking()"
+          aria-controls="track-panel"
+          (click)="toggleTracking()"
+        >
+          {{ tracking() ? 'Hide tracking' : 'Track my order' }}
+          <app-icon [name]="tracking() ? 'chevron-down' : 'arrow-right'" />
+        </button>
+        <a class="btn outline lg" routerLink="/category/new">Continue shopping</a>
+      </div>
+
+      @if (tracking()) {
+        <div class="track-panel" id="track-panel">
+          <h3>Order progress</h3>
+          <div class="track-steps">
+            @for (step of steps(); track step.label) {
+              <div class="track-step" [class.done]="step.done" [class.current]="step.current">
+                <b>{{ step.label }}</b>
+                <small>{{ step.detail }}</small>
+              </div>
+            }
+          </div>
+          <div class="track-meta">
+            <span>Order <b>#{{ o.id }}</b></span>
+            <span>Placed <b>{{ placedOn() }}</b></span>
+            <span>Payment <b>{{ o.paymentLabel }}</b></span>
+            @if (o.promoCode) {
+              <span>Promo <b>{{ o.promoCode }}</b></span>
+            }
+            <span>Total <b>{{ money(o.total) }}</b></span>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="confirm-missing">
+      <div class="empty-state">
+        <span class="es-icon"><app-icon name="package" /></span>
+        <h2 class="display">Order not found</h2>
+        <p>
+          We couldn't find order <b>#{{ orderId() }}</b>. Check your order history in your account, or
+          head back to the shop.
+        </p>
+        <div class="es-actions">
+          <a class="btn dark" routerLink="/profile">View my orders</a>
+          <a class="btn outline" routerLink="/">Back to home</a>
+        </div>
+      </div>
+    </div>
+  }
+</div>

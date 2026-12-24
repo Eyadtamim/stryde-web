@@ -1,0 +1,81 @@
+<div class="page-pad page-enter">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span class="sep">/</span>
+    <b>Favorites</b>
+  </nav>
+
+  <div class="title-row">
+    <div>
+      <h1 class="display page-title">Your Favorites</h1>
+      <div class="page-sub">
+        The pieces you love, all in one place. /
+        <b>{{ countLabel() }}</b>
+      </div>
+    </div>
+    <a class="link-arrow" routerLink="/category/bestsellers">
+      Continue shopping
+      <app-icon name="arrow-right" />
+    </a>
+  </div>
+
+  <div class="fav-layout">
+    <div class="fav-grid">
+      @for (product of items(); track product.id) {
+        <article class="fav-card">
+          <div class="fav-img">
+            <a [routerLink]="['/product', product.slug]" [attr.aria-label]="'View ' + product.name">
+              <img [src]="product.images[0]" [alt]="product.name" />
+            </a>
+            <button
+              class="pheart on"
+              type="button"
+              (click)="favorites.remove(product.id, product.name)"
+              [attr.aria-label]="'Remove ' + product.name + ' from favorites'"
+              title="Remove from favorites"
+            >
+              <app-icon name="heart" />
+            </button>
+          </div>
+          <div class="fav-meta">
+            <div class="fav-cat">{{ product.category }}</div>
+            <a class="fav-name" [routerLink]="['/product', product.slug]">{{ product.name }}</a>
+            <div class="fav-price">
+              {{ money(product.price) }}
+              @if (product.oldPrice) {
+                <s>{{ money(product.oldPrice) }}</s>
+              }
+            </div>
+          </div>
+          @if (product.soldOut) {
+            <span class="fav-btn" style="opacity: 0.5; cursor: not-allowed">Sold out</span>
+          } @else {
+            <a class="fav-btn" [routerLink]="['/product', product.slug]">Choose size</a>
+          }
+        </article>
+      } @empty {
+        <div class="empty-state fav-empty">
+          <span class="es-icon"><app-icon name="heart" /></span>
+          <h2 class="display">No favorites yet</h2>
+          <p>
+            Tap the heart on anything you love and it'll wait for you here — ready when you are.
+          </p>
+          <div class="es-actions">
+            <a class="btn primary lg" routerLink="/category/bestsellers">Explore best sellers</a>
+            <a class="btn outline lg" routerLink="/category/new">New arrivals</a>
+          </div>
+        </div>
+      }
+    </div>
+
+    <aside class="promo-card">
+      <div class="promo-kicker">Member perk</div>
+      <div class="promo-head">Save it.<br />Make it yours.</div>
+      <p>
+        Your favorites stay with your account, so you can pick up where you left off. We'll let you know
+        when a size is back or the price drops.
+      </p>
+      <a class="promo-link" routerLink="/category/new">Continue shopping →</a>
+    </aside>
+  </div>
+</div>

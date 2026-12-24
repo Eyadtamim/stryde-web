@@ -1,0 +1,50 @@
+<article class="pcard" [class.soldout]="product().soldOut">
+  <a
+    class="pimg"
+    [routerLink]="['/product', product().slug]"
+    [attr.aria-label]="'View ' + product().name"
+    tabindex="-1"
+  >
+    <img [src]="product().images[0]" [alt]="product().name" loading="lazy" />
+    @if (product().badge) {
+      <span [class]="badgeClass()">{{ badgeLabel() }}</span>
+    }
+  </a>
+
+  <button
+    class="pheart"
+    type="button"
+    [class.on]="isFav()"
+    [attr.aria-pressed]="isFav()"
+    [attr.aria-label]="(isFav() ? 'Remove ' : 'Add ') + product().name + ' favorites'"
+    (click)="toggleFav($event)"
+  >
+    <app-icon name="heart" />
+  </button>
+
+  <div class="pinfo">
+    <div class="pcat">{{ product().category }}</div>
+    <a class="pname" [routerLink]="['/product', product().slug]">{{ product().name }}</a>
+    <div class="prow">
+      <span class="pprice">
+        {{ price() }}
+        @if (oldPrice(); as old) {
+          <s>{{ old }}</s>
+        }
+      </span>
+      @if (product().soldOut) {
+        <span class="padd-sold">Sold out</span>
+      } @else {
+        <button
+          class="pcircle"
+          type="button"
+          (click)="quickAdd($event)"
+          [attr.aria-label]="'Quick add ' + product().name + ' to bag — first available size'"
+          [title]="'Quick add — first available size'"
+        >
+          <app-icon name="plus" />
+        </button>
+      }
+    </div>
+  </div>
+</article>

@@ -1,0 +1,53 @@
+<app-auth-shell
+  headline="Own Your&#10;Pace."
+  sub="Welcome to STRYDE — your account, favorites and orders in one place. Pick up right where you left off."
+>
+  <div class="auth-wrap">
+    <div class="auth-kicker">Welcome</div>
+    <h1 class="auth-title">Welcome.</h1>
+    <p class="auth-text">
+      Join the club for early access to drops, free returns and personalized picks — or log in to pick
+      up where you left off.
+    </p>
+
+    @if (auth.user(); as user) {
+      <div class="alert ok" style="margin-top: 20px">
+        <app-icon name="check" />
+        <div>
+          You're signed in as <b>{{ user.firstName }} {{ user.lastName }}</b>.
+        </div>
+      </div>
+    }
+
+    <div class="auth-form">
+      @if (auth.isLoggedIn()) {
+        <a class="btn primary block lg" routerLink="/profile">
+          Go to my account
+          <app-icon name="arrow-right" />
+        </a>
+        <a class="btn outline block lg" routerLink="/category/new">Keep shopping</a>
+      } @else {
+        <a class="btn primary block lg" routerLink="/signup">
+          Create account
+          <app-icon name="arrow-right" />
+        </a>
+        <a class="btn outline block lg" routerLink="/login">Log in</a>
+      }
+
+      <div class="or">or</div>
+      <app-google-signin (signedIn)="completeGoogle($event)" />
+    </div>
+
+    @if (auth.isLoggedIn()) {
+      <div class="auth-foot">
+        Not you?
+        <a routerLink="/login">Log in with another account</a>
+      </div>
+    } @else {
+      <div class="auth-foot">
+        Just browsing?
+        <a routerLink="/">Continue shopping as guest →</a>
+      </div>
+    }
+  </div>
+</app-auth-shell>

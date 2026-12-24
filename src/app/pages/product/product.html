@@ -1,0 +1,211 @@
+@if (product(); as p) {
+  <div class="page-pad page-enter">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span class="sep">/</span>
+      <a [routerLink]="categoryLink()">{{ p.gender }}</a>
+      <span class="sep">/</span>
+      <span>{{ breadcrumbType() }}</span>
+      <span class="sep">/</span>
+      <b>{{ p.name }}</b>
+    </nav>
+
+    <div class="pd-grid">
+      <div class="pd-gallery">
+        <div class="pd-mainimg">
+          <img
+            [src]="p.images[0]"
+            [alt]="p.name + ' — ' + (activeColor()?.name ?? '')"
+            [style.object-position]="mainPosition()"
+            [style.transform]="mainTransform()"
+          />
+          @if (p.badge) {
+            <span class="pbadge" [class.red]="p.badge === 'NEW'" [class.sold]="p.badge === 'SOLD OUT'">
+              {{ p.badge }}
+            </span>
+          }
+        </div>
+        <div class="pd-thumbs" role="tablist" aria-label="Product views">
+          @for (v of views; track v.label; let i = $index) {
+            <button
+              class="th"
+              type="button"
+              role="tab"
+              [class.on]="view() === i"
+              [attr.aria-selected]="view() === i"
+              [attr.aria-label]="v.label"
+              (click)="setView(i)"
+            >
+              <img
+                [src]="p.images[0]"
+                [alt]="p.name + ' ' + v.label"
+                [style.object-position]="v.position"
+                [style.transform]="'scale(' + v.zoom + ')'"
+              />
+            </button>
+          }
+        </div>
+        <div class="pd-cap">STRYDE Wardrobe Essentials</div>
+      </div>
+
+      <div class="pd-info">
+        <div class="eyebrow">{{ eyebrow() }}</div>
+        <h1 class="pd-title">{{ p.name }}</h1>
+
+        <div class="pd-price-row">
+          <span class="pd-price">{{ priceText() }}</span>
+          @if (oldPriceText(); as old) {
+            <span class="pd-price-old">{{ old }}</span>
+            @if (savePercent() > 0) {
+              <span class="pd-save">Save {{ savePercent() }}%</span>
+            }
+          }
+        </div>
+        <div class="pd-tax">Inclusive of all taxes</div>
+        <div class="divider"></div>
+
+        <div class="opt-row">
+          <span class="ol">Color</span>
+          <span class="oval">
+            <span class="swatch" [style.background]="activeColor()?.hex"></span>
+            {{ activeColor()?.name }}
+          </span>
+        </div>
+        <div class="swatches" role="radiogroup" aria-label="Choose color">
+          @for (color of p.colors; track color.name) {
+            <button
+              class="swatch-btn"
+              type="button"
+              role="radio"
+              [class.on]="selectedColor() === color.name"
+              [attr.aria-checked]="selectedColor() === color.name"
+              [attr.aria-label]="color.name"
+              [title]="color.name"
+              [style.background]="color.hex"
+              (click)="selectColor(color.name)"
+            ></button>
+          }
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="opt-row">
+          <span class="ol">Select size</span>
+          <span class="oval">
+            <button class="lnk" type="button" (click)="guideOpen.set(true)">Size guide</button>
+          </span>
+        </div>
+        <div class="size-grid" [class.cols5]="p.sizes.length === 5" role="radiogroup" aria-label="Choose size">
+          @for (size of p.sizes; track size) {
+            <button
+              class="size-box"
+              type="button"
+              role="radio"
+              [class.on]="selectedSize() === size"
+              [class.off]="isOutOfStockSize(size) || p.soldOut"
+              [disabled]="isOutOfStockSize(size) || p.soldOut"
+              [attr.aria-checked]="selectedSize() === size"
+              [attr.aria-label]="size + (isOutOfStockSize(size) ? ' — out of stock' : '')"
+              (click)="selectSize(size)"
+            >
+              {{ size }}
+            </button>
+          }
+        </div>
+
+        @if (p.soldOut) {
+          <div class="size-note warn">
+            <app-icon name="alert" />
+            This style is sold out — check back soon or explore similar picks below.
+          </div>
+        } @else if (sizeError()) {
+          <div class="size-note warn" role="alert">
+            <app-icon name="alert" />
+            Pick a size to add this to your bag.
+          </div>
+        } @else if ((p.outOfStockSizes?.length ?? 0) > 0) {
+          <div class="size-note">
+            <app-icon name="info" />
+            Struck-through sizes are currently out of stock.
+          </div>
+        } @else {
+          <div class="size-note">
+            <app-icon name="info" />
+            {{ selectedSize() ? 'Size ' + selectedSize() + ' selected' : 'Select a size to continue' }} ·
+            Fits true to size
+          </div>
+        }
+
+        <div class="pd-actions">
+          <button class="btn primary lg" type="button" [disabled]="p.soldOut" (click)="addToBag()">
+            {{ p.soldOut ? 'Sold out' : ctaLabel() }}
+          </button>
+          <button
+            class="pd-fav"
+            type="button"
+            [class.on]="isFav()"
+            [attr.aria-pressed]="isFav()"
+            [attr.aria-label]="(isFav() ? 'Remove from' : 'Add to') + ' favorites'"
+            (click)="toggleFav()"
+          >
+            <app-icon name="heart" />
+          </button>
+        </div>
+
+        <div class="pd-perks">
+          <span><app-icon name="refresh" /> Free returns within 30 days</span>
+          @if (p.price >= 75) {
+            <span><app-icon name="truck" /> Free standard shipping</span>
+          } @else {
+            <span><app-icon name="truck" /> Free shipping over $75</span>
+          }
+        </div>
+
+        <div class="divider"></div>
+        <div class="sec-title">Description</div>
+        <p class="pd-desc">{{ p.description }}</p>
+        <div class="pd-extra">
+          <div><app-icon name="check" /> Free returns within 30 days — no questions asked.</div>
+          <div><app-icon name="shield" /> Secure checkout with card, PayPal or Apple Pay.</div>
+          <div><app-icon name="package" /> Ships in recycled STRYDE packaging.</div>
+        </div>
+      </div>
+    </div>
+
+    @if (related().length) {
+      <section class="bag-suggest" aria-labelledby="related-title">
+        <div class="rowhead">
+          <h2 id="related-title">You may also like</h2>
+          <a class="link-arrow" [routerLink]="categoryLink()">
+            View category
+            <app-icon name="arrow-right" />
+          </a>
+        </div>
+        <div class="grid4">
+          @for (item of related(); track item.id) {
+            <app-product-card [product]="item" />
+          }
+        </div>
+      </section>
+    }
+
+    <app-size-guide [open]="guideOpen()" (closed)="guideOpen.set(false)" />
+  </div>
+} @else {
+  <div class="page-pad page-enter">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span class="sep">/</span>
+      <b>Product not found</b>
+    </nav>
+    <div class="empty-state pd-notfound">
+      <span class="es-icon"><app-icon name="package" /></span>
+      <h2 class="display">We couldn't find that style</h2>
+      <p>It may have sold out or moved. Take a look at what's fresh right now instead.</p>
+      <div class="es-actions">
+        <a class="btn dark" routerLink="/category/new">Shop new arrivals</a>
+        <a class="btn outline" routerLink="/category/bestsellers">Best sellers</a>
+      </div>
+    </div>
+  </div>
+}

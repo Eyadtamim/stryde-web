@@ -1,0 +1,131 @@
+<app-auth-shell
+  headline="Make It Your Own."
+  sub="Create an account for faster checkout, saved favorites and first access to new season drops."
+>
+  <div class="auth-wrap">
+    <div class="auth-kicker">Create account</div>
+    <h1 class="auth-title">Sign up.</h1>
+    <p class="auth-text">One account for favorites, orders and faster checkout.</p>
+
+    <form class="auth-form" novalidate (submit)="submit($event)">
+      @if (duplicateEmail()) {
+        <div class="alert err" role="alert">
+          <app-icon name="alert" />
+          <div>
+            An account with this email already exists. <a class="lnk" routerLink="/login">Log in instead</a>
+          </div>
+        </div>
+      }
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="su-first">First name</label>
+          <input
+            id="su-first"
+            class="input"
+            [class.invalid]="show('firstName')"
+            type="text"
+            name="firstName"
+            autocomplete="given-name"
+            placeholder="Ziad"
+            [value]="firstName()"
+            (input)="set('firstName', $event)"
+          />
+          @if (show('firstName')) {
+            <span class="err">{{ errors().firstName }}</span>
+          }
+        </div>
+        <div class="field">
+          <label for="su-last">Last name</label>
+          <input
+            id="su-last"
+            class="input"
+            [class.invalid]="show('lastName')"
+            type="text"
+            name="lastName"
+            autocomplete="family-name"
+            placeholder="As-Sahi"
+            [value]="lastName()"
+            (input)="set('lastName', $event)"
+          />
+          @if (show('lastName')) {
+            <span class="err">{{ errors().lastName }}</span>
+          }
+        </div>
+        <div class="field span2">
+          <label for="su-email">Email address</label>
+          <input
+            id="su-email"
+            class="input"
+            [class.invalid]="show('email') || duplicateEmail()"
+            type="email"
+            name="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            [value]="email()"
+            (input)="set('email', $event)"
+            [attr.aria-invalid]="show('email') || duplicateEmail()"
+          />
+          @if (show('email')) {
+            <span class="err">{{ errors().email }}</span>
+          }
+        </div>
+        <div class="field span2">
+          <label for="su-password">Password</label>
+          <div class="input-wrap">
+            <input
+              id="su-password"
+              class="input"
+              [class.invalid]="show('password')"
+              [type]="showPassword() ? 'text' : 'password'"
+              name="password"
+              autocomplete="new-password"
+              placeholder="••••••••"
+              [value]="password()"
+              (input)="set('password', $event)"
+              [attr.aria-invalid]="show('password')"
+            />
+            <button
+              class="input-btn"
+              type="button"
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              [title]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+              <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" />
+            </button>
+          </div>
+          @if (show('password')) {
+            <span class="err">{{ errors().password }}</span>
+          } @else {
+            <span class="hint">At least 8 characters</span>
+          }
+        </div>
+      </div>
+
+      <div>
+        <label class="check-row">
+          <input type="checkbox" name="terms" [checked]="terms()" (change)="setTerms($event)" />
+          <span class="box"><app-icon name="check" /></span>
+          I agree to the <a routerLink="/footer">Terms</a> &amp;
+          <a routerLink="/footer">Privacy Policy</a>.
+        </label>
+        @if (show('terms')) {
+          <span class="err" style="display: block; margin-top: 6px">{{ errors().terms }}</span>
+        }
+      </div>
+
+      <button class="btn primary block lg" type="submit">
+        Sign up
+        <app-icon name="arrow-right" />
+      </button>
+      <div class="or">or</div>
+      <app-google-signin (signedIn)="completeGoogle($event)" />
+    </form>
+
+    <div class="auth-foot">
+      Already have an account?
+      <a routerLink="/login">Log in</a>
+    </div>
+  </div>
+</app-auth-shell>

@@ -1,0 +1,300 @@
+<div class="page-pad page-enter">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span class="sep">/</span>
+    <a routerLink="/bag">Checkout</a>
+    <span class="sep">/</span>
+    <b>Payment</b>
+  </nav>
+
+  <div class="title-row">
+    <div>
+      <h1 class="display page-title">Payment</h1>
+      <div class="page-sub">Almost there — confirm your details and place your order.</div>
+    </div>
+    <a class="link-arrow" routerLink="/bag">Back to bag</a>
+  </div>
+
+  <nav class="steps" aria-label="Checkout progress">
+    <a class="done" routerLink="/bag">01 Bag</a>
+    <i>—</i>
+    <a class="done" routerLink="/checkout/shipping">02 Shipping</a>
+    <i>—</i>
+    <b aria-current="step">03 Payment</b>
+    <i>—</i>
+    <span>04 Confirmation</span>
+  </nav>
+
+  <div class="checkout-grid">
+    <div>
+      <section class="form-card" aria-labelledby="review-contact-title">
+        <div class="sec-title opt-row" id="review-contact-title" style="margin-bottom: 12px">
+          <span>Contact</span>
+          <a class="lnk step-edit" routerLink="/checkout/shipping">Edit</a>
+        </div>
+        @if (shipping(); as s) {
+          <div class="review-grid">
+            <div class="review-box">
+              <small>Email address</small>
+              <b>{{ s.email }}</b>
+            </div>
+            <div class="review-box">
+              <small>Phone number</small>
+              <b>{{ s.phone }}</b>
+            </div>
+          </div>
+        }
+      </section>
+
+      <section class="form-card" aria-labelledby="review-address-title">
+        <div class="sec-title opt-row" id="review-address-title" style="margin-bottom: 12px">
+          <span>Delivery address</span>
+          <a class="lnk step-edit" routerLink="/checkout/shipping">Edit</a>
+        </div>
+        @if (shipping(); as s) {
+          <div class="review-grid">
+            <div class="review-box">
+              <small>Recipient</small>
+              <b>{{ s.firstName }} {{ s.lastName }}</b>
+              <span>{{ s.street }}@if (s.apt) {, {{ s.apt }}}</span>
+              <span>{{ s.city }}@if (s.governorate) {, {{ s.governorate }}} {{ s.postalCode }}</span>
+              <span>{{ s.country }}</span>
+            </div>
+            <div class="review-box">
+              <small>Delivery method</small>
+              <b>{{ delivery() === 'express' ? 'Express delivery' : 'Standard delivery' }}</b>
+              <span>{{ delivery() === 'express' ? '1–2 business days' : '3–5 business days' }}</span>
+              <span>{{ delivery() === 'express' ? expressEstimate : standardEstimate }}</span>
+            </div>
+          </div>
+        }
+      </section>
+
+      <section class="form-card" aria-labelledby="pay-delivery-title">
+        <div class="sec-title" id="pay-delivery-title">Delivery method</div>
+        <div class="radio-grid" role="radiogroup" aria-label="Delivery method">
+          <label class="radio-card" [class.on]="delivery() === 'standard'">
+            <input
+              type="radio"
+              name="payDelivery"
+              value="standard"
+              [checked]="delivery() === 'standard'"
+              (change)="chooseDelivery('standard')"
+            />
+            <span class="radio-dot"></span>
+            <span class="rc-body">
+              <b>Standard delivery</b>
+              <small>3–5 business days · {{ standardEstimate }}</small>
+            </span>
+            <span class="rc-price">{{ cart.shippingLabel('standard') }}</span>
+          </label>
+          <label class="radio-card" [class.on]="delivery() === 'express'">
+            <input
+              type="radio"
+              name="payDelivery"
+              value="express"
+              [checked]="delivery() === 'express'"
+              (change)="chooseDelivery('express')"
+            />
+            <span class="radio-dot"></span>
+            <span class="rc-body">
+              <b>Express delivery</b>
+              <small>1–2 business days · {{ expressEstimate }}</small>
+            </span>
+            <span class="rc-price">{{ cart.shippingLabel('express') }}</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="form-card" aria-labelledby="pay-method-title">
+        <div class="sec-title" id="pay-method-title">Payment method</div>
+
+        <div class="paytabs" role="tablist" aria-label="Payment method">
+          <button
+            class="paytab"
+            type="button"
+            role="tab"
+            [class.on]="method() === 'card'"
+            [attr.aria-selected]="method() === 'card'"
+            (click)="chooseMethod('card')"
+          >
+            <app-icon name="card" />
+            Card
+          </button>
+          <button
+            class="paytab"
+            type="button"
+            role="tab"
+            [class.on]="method() === 'paypal'"
+            [attr.aria-selected]="method() === 'paypal'"
+            (click)="chooseMethod('paypal')"
+          >
+            <app-icon name="paypal" />
+            PayPal
+          </button>
+          <button
+            class="paytab"
+            type="button"
+            role="tab"
+            [class.on]="method() === 'applepay'"
+            [attr.aria-selected]="method() === 'applepay'"
+            (click)="chooseMethod('applepay')"
+          >
+            <app-icon name="apple" />
+            Apple Pay
+          </button>
+        </div>
+
+        @if (method() === 'card') {
+          <div class="form-grid">
+            <div class="field span2">
+              <div class="row-between">
+                <label for="pay-card">Card number</label>
+                <span class="card-brand" [class.known]="brand() !== 'Card'">{{ brand() }}</span>
+              </div>
+              <input
+                id="pay-card"
+                class="input"
+                [class.invalid]="showError('cardNumber')"
+                type="text"
+                name="cardNumber"
+                inputmode="numeric"
+                autocomplete="cc-number"
+                placeholder="1234 5678 9012 3456"
+                maxlength="23"
+                [value]="cardNumber()"
+                (input)="onCardNumber($event)"
+                (blur)="blur('cardNumber')"
+                [attr.aria-invalid]="showError('cardNumber')"
+              />
+              @if (errorFor('cardNumber'); as err) {
+                <span class="err">{{ err }}</span>
+              } @else if (brand() !== 'Card' && cardTail().length === 4) {
+                <span class="hint">{{ brand() }} ending in {{ cardTail() }}</span>
+              }
+            </div>
+
+            <div class="field span2">
+              <label for="pay-name">Name on card</label>
+              <input
+                id="pay-name"
+                class="input"
+                [class.invalid]="showError('cardName')"
+                type="text"
+                name="cardName"
+                autocomplete="cc-name"
+                placeholder="As printed on the card"
+                [value]="cardName()"
+                (input)="onCardName($event)"
+                (blur)="blur('cardName')"
+                [attr.aria-invalid]="showError('cardName')"
+              />
+              @if (errorFor('cardName'); as err) {
+                <span class="err">{{ err }}</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="pay-exp">Expiry date</label>
+              <input
+                id="pay-exp"
+                class="input"
+                [class.invalid]="showError('expiry')"
+                type="text"
+                name="expiry"
+                inputmode="numeric"
+                autocomplete="cc-exp"
+                placeholder="MM / YY"
+                maxlength="7"
+                [value]="expiry()"
+                (input)="onExpiry($event)"
+                (blur)="blur('expiry')"
+                [attr.aria-invalid]="showError('expiry')"
+              />
+              @if (errorFor('expiry'); as err) {
+                <span class="err">{{ err }}</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="pay-cvc">Security code (CVC)</label>
+              <input
+                id="pay-cvc"
+                class="input"
+                [class.invalid]="showError('cvc')"
+                type="password"
+                name="cvc"
+                inputmode="numeric"
+                autocomplete="cc-csc"
+                placeholder="123"
+                maxlength="4"
+                [value]="cvc()"
+                (input)="onCvc($event)"
+                (blur)="blur('cvc')"
+                [attr.aria-invalid]="showError('cvc')"
+              />
+              @if (errorFor('cvc'); as err) {
+                <span class="err">{{ err }}</span>
+              } @else {
+                <span class="hint">3 digits on the back · 4 for Amex</span>
+              }
+            </div>
+          </div>
+
+          <label class="check-row" style="margin-top: 16px">
+            <input type="checkbox" name="saveCard" [checked]="saveCard()" (change)="onSaveCard($event)" />
+            <span class="box"><app-icon name="check" /></span>
+            Save this card for faster checkout next time
+          </label>
+
+          <div class="demo-hint" style="margin-top: 14px">
+            <b>Demo tip:</b> use any valid-looking test card, e.g. <b>4242 4242 4242 4242</b> · any future
+            expiry · any 3-digit CVC.
+          </div>
+        } @else if (method() === 'paypal') {
+          <div class="wallet-note">
+            <span class="wn-icon"><app-icon name="paypal" /></span>
+            <div>
+              <b>Pay with PayPal</b>
+              Place your order and it will be recorded as a PayPal payment. Demo mode — no real charge
+              is made.
+            </div>
+          </div>
+        } @else {
+          <div class="wallet-note">
+            <span class="wn-icon"><app-icon name="apple" /></span>
+            <div>
+              <b>Pay with Apple Pay</b>
+              Place your order and it will be recorded as an Apple Pay payment. Your card details are
+              never shared with us. Demo mode — no real charge is made.
+            </div>
+          </div>
+        }
+
+        @if (attempted() && hasErrors() && method() === 'card') {
+          <div class="alert err card-error" role="alert">
+            <app-icon name="alert" />
+            <div>Please fix the highlighted payment fields before placing your order.</div>
+          </div>
+        }
+      </section>
+    </div>
+
+    <aside aria-label="Order summary">
+      <app-order-summary
+        mode="checkout"
+        [delivery]="delivery()"
+        [busy]="processing()"
+        [ctaLabel]="processing() ? 'Processing payment…' : 'Place order'"
+        [ctaDisabled]="processing()"
+        (cta)="placeOrder()"
+      />
+      @if (processing()) {
+        <div class="secure-note" role="status" aria-live="polite">
+          <app-icon name="lock" />
+          Securely processing your order — please don't close this page.
+        </div>
+      }
+    </aside>
+  </div>
+</div>

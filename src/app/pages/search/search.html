@@ -1,0 +1,102 @@
+<div class="page-pad page-enter">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span class="sep">/</span>
+    <b>Search</b>
+  </nav>
+
+  <div class="search-head">
+    <h1 class="display page-title">What are you chasing?</h1>
+    <p class="page-sub">Search sneakers, apparel and collections — try a style, colour or activity.</p>
+
+    <form class="search-big" role="search" (submit)="submit($event)">
+      <app-icon name="search" />
+      <input
+        #searchInput
+        type="search"
+        name="q"
+        placeholder="Search sneakers, hoodies, running…"
+        autocomplete="off"
+        aria-label="Search products"
+        [value]="draft()"
+        (input)="onInput($event)"
+      />
+      @if (draft()) {
+        <button class="sclear" type="button" (click)="clear()">Clear</button>
+      }
+      <button class="sgo" type="submit">
+        <span>Search</span>
+        <app-icon name="arrow-right" />
+      </button>
+    </form>
+  </div>
+
+  @if (!hasQuery()) {
+    <div class="search-sugg">
+      <div class="ss-title">Popular right now</div>
+      <div class="sugg-chips">
+        @for (term of suggestions; track term) {
+          <button class="sugg-chip" type="button" (click)="useSuggestion(term)">
+            <app-icon name="search" />
+            {{ term }}
+          </button>
+        }
+      </div>
+
+      <div class="ss-title" style="margin-top: 34px">Or jump straight in</div>
+      <div class="sugg-chips">
+        <a class="sugg-chip" routerLink="/category/new"><app-icon name="sparkle" /> New arrivals</a>
+        <a class="sugg-chip" routerLink="/category/bestsellers"><app-icon name="star" /> Best sellers</a>
+        <a class="sugg-chip" routerLink="/category/sale"><app-icon name="gift" /> Sale</a>
+        <a class="sugg-chip" routerLink="/ai-stylist"><app-icon name="sparkle" /> Ask the AI stylist</a>
+      </div>
+    </div>
+  } @else if (results().length) {
+    <div class="search-head" aria-live="polite">
+      <p class="page-sub" style="margin-top: 22px; font-size: 13px">
+        <b>{{ results().length }}</b> {{ results().length === 1 ? 'result' : 'results' }} for
+        <b>“{{ query() }}”</b>
+      </p>
+    </div>
+
+    <div class="grid3">
+      @for (product of results(); track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+
+    <div class="search-sugg">
+      <div class="ss-title">Keep exploring</div>
+      <div class="sugg-chips">
+        @for (term of suggestions; track term) {
+          @if (term.toLowerCase() !== query().toLowerCase()) {
+            <button class="sugg-chip" type="button" (click)="useSuggestion(term)">
+              <app-icon name="search" />
+              {{ term }}
+            </button>
+          }
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="empty-state search-empty">
+      <span class="es-icon"><app-icon name="search" /></span>
+      <h2 class="display">No matches for “{{ query() }}”</h2>
+      <p>
+        We couldn't find anything with that name. Check the spelling or try one of these searches instead.
+      </p>
+      <div class="sugg-chips" style="justify-content: center">
+        @for (term of suggestions.slice(0, 5); track term) {
+          <button class="sugg-chip" type="button" (click)="useSuggestion(term)">
+            <app-icon name="search" />
+            {{ term }}
+          </button>
+        }
+      </div>
+      <div class="es-actions">
+        <button class="btn dark" type="button" (click)="clear()">Clear search</button>
+        <a class="btn outline" routerLink="/category/bestsellers">Shop best sellers</a>
+      </div>
+    </div>
+  }
+</div>

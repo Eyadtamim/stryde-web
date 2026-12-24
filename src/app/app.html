@@ -1,0 +1,13 @@
+@if (!hideHeader()) {
+  <app-header />
+}
+
+<main class="page" id="main">
+  <router-outlet />
+</main>
+
+@if (!hideFooter()) {
+  <app-footer />
+}
+
+<app-toasts />

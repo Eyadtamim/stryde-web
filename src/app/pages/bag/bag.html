@@ -1,0 +1,109 @@
+<div class="page-pad page-enter">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span class="sep">/</span>
+    <b>Shopping bag</b>
+  </nav>
+
+  <div class="title-row">
+    <div>
+      <h1 class="display page-title">Your Shopping Bag</h1>
+      @if (cart.isEmpty()) {
+        <div class="page-sub">Nothing in here yet — let's fix that.</div>
+      } @else {
+        <div class="page-sub">
+          <b>{{ itemCountLabel() }}</b> reserved for 30 minutes
+        </div>
+      }
+    </div>
+    <a class="link-arrow" routerLink="/category/new">
+      Continue shopping
+      <app-icon name="arrow-right" />
+    </a>
+  </div>
+
+  @if (cart.isEmpty()) {
+    <div class="empty-state bag-empty">
+      <span class="es-icon"><app-icon name="bag" /></span>
+      <h2 class="display">Your bag is empty</h2>
+      <p>Once you add something you love, it'll show up here — with free shipping over $75.</p>
+      <div class="es-actions">
+        <a class="btn primary lg" routerLink="/category/bestsellers">Start shopping</a>
+        <a class="btn outline lg" routerLink="/category/new">New arrivals</a>
+      </div>
+    </div>
+  } @else {
+    <div class="bag-grid">
+      <div class="bag-list">
+        @for (item of cart.items(); track item.key) {
+          <article class="bag-item">
+            <a class="bag-img" [routerLink]="['/product', item.slug]" [attr.aria-label]="'View ' + item.name">
+              <img [src]="item.image" [alt]="item.name" />
+            </a>
+            <div class="bag-info">
+              <a class="bag-name" [routerLink]="['/product', item.slug]">{{ item.name }}</a>
+              <div class="bag-meta">{{ item.category }} · Size {{ item.size }} · {{ item.color }}</div>
+              <div class="qty" role="group" [attr.aria-label]="'Quantity for ' + item.name">
+                <button
+                  type="button"
+                  (click)="cart.decrement(item.key)"
+                  [attr.aria-label]="'Decrease quantity of ' + item.name"
+                >
+                  <app-icon name="minus" />
+                </button>
+                <b aria-live="polite">{{ item.qty }}</b>
+                <button
+                  type="button"
+                  (click)="cart.increment(item.key)"
+                  [disabled]="item.qty >= 10"
+                  [attr.aria-label]="'Increase quantity of ' + item.name"
+                >
+                  <app-icon name="plus" />
+                </button>
+              </div>
+            </div>
+            <div class="bag-right">
+              <div class="bag-price">{{ lineTotal(item.price, item.qty) }}</div>
+              @if (item.qty > 1) {
+                <div class="bag-unit">{{ unitPrice(item.price) }} each</div>
+              }
+              <button class="remove" type="button" (click)="cart.remove(item.key)">
+                Remove
+              </button>
+            </div>
+          </article>
+        }
+
+        <a class="bag-continue" routerLink="/category/new">
+          <app-icon name="arrow-left" />
+          Keep shopping
+        </a>
+      </div>
+
+      <aside aria-label="Order summary">
+        <app-order-summary
+          mode="bag"
+          ctaLabel="Proceed to checkout"
+          (cta)="checkout()"
+        />
+      </aside>
+    </div>
+  }
+
+  @if (cart.isEmpty()) {
+    <section class="bag-suggest" aria-labelledby="suggest-title">
+      <div class="rowhead">
+        <h2 id="suggest-title">You may also like</h2>
+        <a class="link-arrow" routerLink="/category/bestsellers">
+          View all
+          <app-icon name="arrow-right" />
+        </a>
+      </div>
+      <div class="grid4">
+        @for (product of suggestions; track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    </section>
+  }
+</div>

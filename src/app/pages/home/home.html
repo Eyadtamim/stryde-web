@@ -1,0 +1,73 @@
+<div class="home page-enter">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-watermark" aria-hidden="true">STRYDE</div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">New Season · SS26</div>
+        <h1 id="hero-title">Own Your<br />Pace.</h1>
+        <p>New season. Same energy. Gear built to keep up — wherever you take it.</p>
+        <div class="hero-ctas">
+          <a class="btn dark" routerLink="/category/new">
+            Shop now
+            <app-icon name="arrow-right" />
+          </a>
+          <button class="btn light" type="button" (click)="scrollToCategories()">Explore collection</button>
+        </div>
+        <div class="hero-meta">
+          <span>Free shipping over $75</span>
+          <span>30-day returns</span>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <span class="hero-ring" aria-hidden="true"></span>
+        <span class="hero-ring r2" aria-hidden="true"></span>
+        <div class="hero-stage">
+          <img src="/images/s-hero.jpg" alt="Model wearing the Stryde Essential Tee in white" />
+        </div>
+        <a class="hero-tag" routerLink="/product/stryde-essential-tee">
+          <small>New arrival</small>
+          <b>Stryde Essential Tee</b>
+          <span>$35.00 <app-icon name="arrow-right" /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section" id="categories" aria-labelledby="cats-title">
+    <div class="rowhead">
+      <h2 id="cats-title">Shop by Category</h2>
+      <button class="link-arrow" type="button" (click)="toggleTiles()" [attr.aria-expanded]="showAllTiles()">
+        {{ showAllTiles() ? 'Show fewer categories' : 'View all categories' }}
+        <app-icon [name]="showAllTiles() ? 'arrow-left' : 'arrow-right'" />
+      </button>
+    </div>
+    <div class="tiles" [class.all]="showAllTiles()">
+      @for (tile of tiles(); track tile.slug) {
+        <a class="tile" [routerLink]="['/category', tile.slug]">
+          <img [src]="tile.img" [alt]="tile.title" loading="lazy" />
+          <span class="arr" aria-hidden="true"><app-icon name="arrow-right" /></span>
+          <span class="lbl">
+            <b>{{ tile.title }}</b>
+            <small>{{ tile.count }} {{ tile.count === 1 ? 'style' : 'styles' }}</small>
+          </span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="best-title">
+    <div class="rowhead best">
+      <h2 id="best-title">Best Sellers</h2>
+      <a class="link-arrow" routerLink="/category/bestsellers">
+        View all
+        <app-icon name="arrow-right" />
+      </a>
+    </div>
+    <div class="home-cards">
+      @for (product of bestSellers; track product.id) {
+        <app-product-card [product]="product" />
+      }
+    </div>
+  </section>
+</div>

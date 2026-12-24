@@ -1,0 +1,596 @@
+<div class="page-pad page-enter">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span class="sep">/</span>
+    <b>My account</b>
+  </nav>
+
+  @if (user(); as u) {
+    <div class="title-row">
+      <div>
+        <h1 class="display page-title">My Profile</h1>
+        <div class="page-sub">
+          Welcome back, {{ u.firstName }}. Manage your details, orders and preferences.
+        </div>
+      </div>
+      <button class="link-arrow" type="button" (click)="signOut()">Sign out</button>
+    </div>
+
+    <div class="profile-grid">
+      <aside class="side-card" aria-label="Account sections">
+        @for (item of sideItems; track item.id) {
+          <button
+            class="side-item"
+            type="button"
+            [class.on]="tab() === item.id"
+            [attr.aria-current]="tab() === item.id ? 'page' : null"
+            (click)="selectTab(item.id)"
+          >
+            {{ item.label }}
+            <span class="si-arrow" aria-hidden="true">→</span>
+          </button>
+        }
+        <div class="side-sep"></div>
+        <button class="side-item danger" type="button" (click)="signOut()">
+          Sign out
+          <span class="si-arrow" aria-hidden="true">↗</span>
+        </button>
+      </aside>
+
+      <div>
+        @switch (tab()) {
+          @case ('details') {
+            <section class="form-card" aria-labelledby="details-title">
+              <div class="profile-head">
+                <div class="avatar" aria-hidden="true">{{ auth.initials() }}</div>
+                <div>
+                  <div class="ph-name">{{ u.firstName }} {{ u.lastName }}</div>
+                  <div class="ph-meta">Member since {{ memberSince() }} · Stryde Club member</div>
+                </div>
+              </div>
+
+              <div class="sec-title" id="details-title">Profile details</div>
+              <form novalidate (submit)="saveDetails(); $event.preventDefault()">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="pf-first">First name</label>
+                    <input
+                      id="pf-first"
+                      class="input"
+                      type="text"
+                      name="firstName"
+                      autocomplete="given-name"
+                      [value]="draft().firstName"
+                      (input)="setDraft('firstName', $event)"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="pf-last">Last name</label>
+                    <input
+                      id="pf-last"
+                      class="input"
+                      type="text"
+                      name="lastName"
+                      autocomplete="family-name"
+                      [value]="draft().lastName"
+                      (input)="setDraft('lastName', $event)"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="pf-email">Email address</label>
+                    <input
+                      id="pf-email"
+                      class="input"
+                      type="email"
+                      [value]="u.email"
+                      readonly
+                      aria-readonly="true"
+                      title="Email address can't be changed in this demo"
+                    />
+                    <span class="hint">Used for order receipts and login</span>
+                  </div>
+                  <div class="field">
+                    <label for="pf-phone">Phone number</label>
+                    <input
+                      id="pf-phone"
+                      class="input"
+                      type="tel"
+                      name="phone"
+                      autocomplete="tel"
+                      placeholder="+20 100 123 4567"
+                      [value]="draft().phone"
+                      (input)="setDraft('phone', $event)"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="pf-dob">Date of birth</label>
+                    <input
+                      id="pf-dob"
+                      class="input"
+                      type="date"
+                      name="dob"
+                      [value]="draft().dob"
+                      (input)="setDraft('dob', $event)"
+                    />
+                    <span class="hint">{{ draft().dob ? dobLabel(draft().dob) : 'Add your birthday for a treat' }}</span>
+                  </div>
+                  <div class="field">
+                    <label for="pf-country">Country / region</label>
+                    <select
+                      id="pf-country"
+                      class="input"
+                      name="country"
+                      (change)="setDraft('country', $event)"
+                    >
+                      @for (country of countries; track country) {
+                        <option [value]="country" [selected]="draft().country === country">{{ country }}</option>
+                      }
+                    </select>
+                  </div>
+                </div>
+
+                @if (detailsError()) {
+                  <div class="alert err" style="margin-top: 16px" role="alert">
+                    <app-icon name="alert" />
+                    <div>{{ detailsError() }}</div>
+                  </div>
+                }
+
+                <div class="btn-row" style="margin-top: 18px">
+                  <button class="btn primary sm" type="submit" [disabled]="!detailsDirty()">Save changes</button>
+                  <button class="btn outline sm" type="button" [disabled]="!detailsDirty()" (click)="cancelDetails()">
+                    Cancel
+                  </button>
+                  @if (detailsDirty()) {
+                    <span class="hint" style="align-self: center">You have unsaved changes</span>
+                  }
+                </div>
+              </form>
+            </section>
+
+            <section class="form-card" aria-labelledby="recent-title">
+              <div class="profile-tab-head">
+                <div class="sec-title" id="recent-title" style="margin-bottom: 0">Recent orders</div>
+                @if (myOrders().length > 3) {
+                  <button class="lnk" type="button" (click)="selectTab('orders')">View all orders</button>
+                }
+              </div>
+
+              @if (recentOrders().length) {
+                <div class="table-scroll" style="margin-top: 12px">
+                  <div class="order-row head" aria-hidden="true">
+                    <span>Order</span>
+                    <span>Date</span>
+                    <span>Status</span>
+                    <span>Total</span>
+                    <span></span>
+                  </div>
+                  @for (order of recentOrders(); track order.id) {
+                    <div class="order-row">
+                      <b>#{{ order.id }}</b>
+                      <span>{{ shortDate(order.createdAt) }}</span>
+                      <span [class]="orderStatusClass(order)"><i></i>{{ order.status }}</span>
+                      <b>{{ money(order.total) }}</b>
+                      <a class="lnk" [routerLink]="['/confirmation', order.id]">View</a>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="card-empty">
+                  <app-icon name="package" />
+                  <div>No orders yet — your first STRYDE order will show up here.</div>
+                  <a class="btn dark sm" routerLink="/category/bestsellers">Start shopping</a>
+                </div>
+              }
+            </section>
+          }
+
+          @case ('orders') {
+            <section class="form-card" aria-labelledby="orders-title">
+              <div class="profile-tab-head">
+                <div class="sec-title" id="orders-title" style="margin-bottom: 0">
+                  Your orders ({{ myOrders().length }})
+                </div>
+                <a class="link-arrow" routerLink="/category/new">
+                  Shop new arrivals
+                  <app-icon name="arrow-right" />
+                </a>
+              </div>
+              <p class="page-sub" style="margin-bottom: 14px">
+                Select <b>View</b> to see the items, delivery details and tracking for any order.
+              </p>
+
+              @if (myOrders().length) {
+                <div class="table-scroll">
+                  <div class="order-row head" aria-hidden="true">
+                    <span>Order</span>
+                    <span>Date</span>
+                    <span>Status</span>
+                    <span>Total</span>
+                    <span></span>
+                  </div>
+                  @for (order of myOrders(); track order.id) {
+                    <div class="order-row">
+                      <b>#{{ order.id }}</b>
+                      <span>{{ shortDate(order.createdAt) }}</span>
+                      <span [class]="orderStatusClass(order)"><i></i>{{ order.status }}</span>
+                      <b>{{ money(order.total) }}</b>
+                      <a class="lnk" [routerLink]="['/confirmation', order.id]">View</a>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="card-empty">
+                  <app-icon name="package" />
+                  <div>No orders yet — your first STRYDE order will show up here.</div>
+                  <a class="btn dark sm" routerLink="/category/bestsellers">Start shopping</a>
+                </div>
+              }
+            </section>
+          }
+
+          @case ('addresses') {
+            <section class="form-card" aria-labelledby="addr-title">
+              <div class="profile-tab-head">
+                <div class="sec-title" id="addr-title" style="margin-bottom: 0">Saved addresses</div>
+                <button class="btn primary sm" type="button" (click)="addrFormOpen.set(!addrFormOpen())">
+                  {{ addrFormOpen() ? 'Close form' : 'Add address' }}
+                </button>
+              </div>
+
+              @if (addrFormOpen()) {
+                <form class="addr-form" novalidate (submit)="saveAddress($event)">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="ad-label">Label</label>
+                      <input
+                        id="ad-label"
+                        class="input"
+                        type="text"
+                        name="label"
+                        placeholder="Home, Work…"
+                        [value]="addrDraft().label"
+                        (input)="setAddr('label', $event)"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="ad-name">Full name</label>
+                      <input
+                        id="ad-name"
+                        class="input"
+                        type="text"
+                        name="name"
+                        autocomplete="name"
+                        placeholder="Ziad As-Sahi"
+                        [value]="addrDraft().name"
+                        (input)="setAddr('name', $event)"
+                      />
+                    </div>
+                    <div class="field span2">
+                      <label for="ad-street">Street address</label>
+                      <input
+                        id="ad-street"
+                        class="input"
+                        type="text"
+                        name="street"
+                        autocomplete="street-address"
+                        placeholder="House number and street name"
+                        [value]="addrDraft().street"
+                        (input)="setAddr('street', $event)"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="ad-city">City</label>
+                      <input
+                        id="ad-city"
+                        class="input"
+                        type="text"
+                        name="city"
+                        autocomplete="address-level2"
+                        placeholder="Cairo"
+                        [value]="addrDraft().city"
+                        (input)="setAddr('city', $event)"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="ad-zip">Postal code</label>
+                      <input
+                        id="ad-zip"
+                        class="input"
+                        type="text"
+                        name="postalCode"
+                        autocomplete="postal-code"
+                        placeholder="11511"
+                        [value]="addrDraft().postalCode"
+                        (input)="setAddr('postalCode', $event)"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="ad-country">Country</label>
+                      <select id="ad-country" class="input" name="country" (change)="setAddr('country', $event)">
+                        @for (country of countries; track country) {
+                          <option [value]="country" [selected]="addrDraft().country === country">{{ country }}</option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                  @if (addrError()) {
+                    <div class="alert err" style="margin-top: 14px" role="alert">
+                      <app-icon name="alert" />
+                      <div>{{ addrError() }}</div>
+                    </div>
+                  }
+                  <div class="btn-row" style="margin-top: 16px">
+                    <button class="btn primary sm" type="submit">Save address</button>
+                    <button class="btn outline sm" type="button" (click)="addrFormOpen.set(false)">Cancel</button>
+                  </div>
+                </form>
+              }
+
+              @if (addresses().length) {
+                <div style="margin-top: 12px">
+                  @for (addr of addresses(); track addr.id) {
+                    <div class="pref-row">
+                      <div>
+                        <b>
+                          {{ addr.label }}
+                          @if (addr.isDefault) {
+                            <span class="badge-pill">Default</span>
+                          }
+                        </b>
+                        <small>
+                          {{ addr.name }} · {{ addr.street }}@if (addr.apt) {, {{ addr.apt }}}, {{ addr.city }}
+                          {{ addr.postalCode }}, {{ addr.country }}
+                        </small>
+                      </div>
+                      <div class="row-actions">
+                        @if (!addr.isDefault) {
+                          <button class="lnk" type="button" (click)="makeDefaultAddress(addr.id)">Make default</button>
+                        }
+                        <button class="lnk danger" type="button" (click)="removeAddress(addr.id)">Remove</button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="card-empty">
+                  <app-icon name="package" />
+                  <div>No saved addresses yet. Add one for faster checkout.</div>
+                </div>
+              }
+            </section>
+          }
+
+          @case ('payment') {
+            <section class="form-card" aria-labelledby="cards-title">
+              <div class="profile-tab-head">
+                <div class="sec-title" id="cards-title" style="margin-bottom: 0">Payment methods</div>
+                <button class="btn primary sm" type="button" (click)="cardFormOpen.set(!cardFormOpen())">
+                  {{ cardFormOpen() ? 'Close form' : 'Add card' }}
+                </button>
+              </div>
+
+              @if (cardFormOpen()) {
+                <form class="addr-form" novalidate (submit)="saveCard($event)">
+                  <div class="form-grid">
+                    <div class="field span2">
+                      <div class="row-between">
+                        <label for="nc-number">Card number</label>
+                        <span class="card-brand" [class.known]="newCardBrand() !== 'Card'">{{ newCardBrand() }}</span>
+                      </div>
+                      <input
+                        id="nc-number"
+                        class="input"
+                        type="text"
+                        name="newCardNumber"
+                        inputmode="numeric"
+                        autocomplete="cc-number"
+                        placeholder="1234 5678 9012 3456"
+                        maxlength="23"
+                        [value]="newCardNumber()"
+                        (input)="onNewCardNumber($event)"
+                      />
+                    </div>
+                    <div class="field span2">
+                      <label for="nc-name">Name on card</label>
+                      <input
+                        id="nc-name"
+                        class="input"
+                        type="text"
+                        name="newCardName"
+                        autocomplete="cc-name"
+                        placeholder="As printed on the card"
+                        [value]="newCardName()"
+                        (input)="onNewCardName($event)"
+                      />
+                    </div>
+                    <div class="field">
+                      <label for="nc-exp">Expiry date</label>
+                      <input
+                        id="nc-exp"
+                        class="input"
+                        type="text"
+                        name="newCardExpiry"
+                        inputmode="numeric"
+                        autocomplete="cc-exp"
+                        placeholder="MM / YY"
+                        maxlength="7"
+                        [value]="newCardExpiry()"
+                        (input)="onNewCardExpiry($event)"
+                      />
+                    </div>
+                  </div>
+                  @if (cardError()) {
+                    <div class="alert err" style="margin-top: 14px" role="alert">
+                      <app-icon name="alert" />
+                      <div>{{ cardError() }}</div>
+                    </div>
+                  }
+                  <div class="btn-row" style="margin-top: 16px">
+                    <button class="btn primary sm" type="submit">Save card</button>
+                    <button class="btn outline sm" type="button" (click)="cardFormOpen.set(false)">Cancel</button>
+                  </div>
+                  <p class="hint" style="margin-top: 10px">
+                    Demo only — card details stay in this browser and only the brand and last 4 digits are
+                    stored.
+                  </p>
+                </form>
+              }
+
+              @if (cards().length) {
+                <div style="margin-top: 12px">
+                  @for (card of cards(); track card.id) {
+                    <div class="pref-row">
+                      <div class="card-info">
+                        <span class="card-chip"><app-icon name="card" /></span>
+                        <div>
+                          <b>
+                            {{ card.brand }} •••• {{ card.last4 }}
+                            @if (card.isDefault) {
+                              <span class="badge-pill">Default</span>
+                            }
+                          </b>
+                          <small>Expires {{ card.expiry }} · {{ card.holder }}</small>
+                        </div>
+                      </div>
+                      <div class="row-actions">
+                        @if (!card.isDefault) {
+                          <button class="lnk" type="button" (click)="makeDefaultCard(card.id)">Make default</button>
+                        }
+                        <button class="lnk danger" type="button" (click)="removeCard(card.id)">Remove</button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="card-empty">
+                  <app-icon name="card" />
+                  <div>No saved cards yet. Add one, or simply enter card details at checkout.</div>
+                </div>
+              }
+            </section>
+          }
+
+          @case ('favorites') {
+            <section class="form-card" aria-labelledby="pf-fav-title">
+              <div class="profile-tab-head">
+                <div class="sec-title" id="pf-fav-title" style="margin-bottom: 0">
+                  Favorites ({{ favoriteItems().length }})
+                </div>
+                <a class="link-arrow" routerLink="/favorites">
+                  Open favorites page
+                  <app-icon name="arrow-right" />
+                </a>
+              </div>
+
+              @if (favoriteItems().length) {
+                <div class="mini-fav-list" style="margin-top: 14px">
+                  @for (product of favoriteItems(); track product.id) {
+                    <a class="mini-fav" [routerLink]="['/product', product.slug]">
+                      <span class="sum-thumb"><img [src]="product.images[0]" [alt]="product.name" /></span>
+                      <span class="mf-body">
+                        <span class="mf-name">{{ product.name }}</span>
+                        <span class="mf-price">{{ money(product.price) }}</span>
+                      </span>
+                      <app-icon name="arrow-right" />
+                    </a>
+                  }
+                </div>
+              } @else {
+                <div class="card-empty">
+                  <app-icon name="heart" />
+                  <div>You haven't saved anything yet. Tap the heart on a style you love.</div>
+                  <a class="btn dark sm" routerLink="/category/bestsellers">Explore best sellers</a>
+                </div>
+              }
+            </section>
+          }
+
+          @case ('settings') {
+            <section class="form-card" aria-labelledby="prefs-title">
+              <div class="sec-title" id="prefs-title">Email notifications</div>
+
+              <div class="pref-row">
+                <div>
+                  <b>Order updates</b>
+                  <small>Receipts, dispatch confirmations and delivery tracking.</small>
+                </div>
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    name="orderUpdates"
+                    [checked]="prefs().orderUpdates"
+                    (change)="togglePref('orderUpdates')"
+                    aria-label="Order updates"
+                  />
+                  <i></i>
+                </label>
+              </div>
+
+              <div class="pref-row">
+                <div>
+                  <b>New drop alerts</b>
+                  <small>Be first to know when new season styles land.</small>
+                </div>
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    name="dropAlerts"
+                    [checked]="prefs().dropAlerts"
+                    (change)="togglePref('dropAlerts')"
+                    aria-label="New drop alerts"
+                  />
+                  <i></i>
+                </label>
+              </div>
+
+              <div class="pref-row">
+                <div>
+                  <b>Offers &amp; promotions</b>
+                  <small>Member-only discounts and early sale access.</small>
+                </div>
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    name="offers"
+                    [checked]="prefs().offers"
+                    (change)="togglePref('offers')"
+                    aria-label="Offers and promotions"
+                  />
+                  <i></i>
+                </label>
+              </div>
+            </section>
+
+            <section class="form-card" aria-labelledby="privacy-title">
+              <div class="sec-title" id="privacy-title">Privacy &amp; data</div>
+
+              <div class="pref-row">
+                <div>
+                  <b>Fit Profile</b>
+                  <small>
+                    Height, weight, usual size and fit preference used by STRYDE AI Stylist to match sizes.
+                  </small>
+                </div>
+                <button class="btn outline sm" type="button" (click)="resetFitProfile()">Reset Fit Profile</button>
+              </div>
+
+              <div class="pref-row">
+                <div>
+                  <b>Session</b>
+                  <small>Signed in as {{ u.email }} on this device.</small>
+                </div>
+                <button class="btn outline sm" type="button" (click)="signOut()">Sign out</button>
+              </div>
+
+              <p class="privacy-note" style="margin-top: 16px">
+                Your measurements and style preferences are used only to personalize your recommendations.
+                You can reset or delete your Fit Profile anytime from here.
+              </p>
+            </section>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

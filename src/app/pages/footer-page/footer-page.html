@@ -1,0 +1,115 @@
+<div class="page-enter">
+  <section class="f19-news" aria-labelledby="news-title">
+    <div class="news-c">
+      <h2 id="news-title">Join the STRYDE Newsletter</h2>
+      <p>
+        Sign up for early access to drops, membership offers and training stories. No spam — just the good
+        stuff, twice a month.
+      </p>
+    </div>
+
+    @if (subscribedEmail()) {
+      <div class="news-form" style="flex-direction: column; align-items: flex-start; gap: 10px">
+        <div class="news-msg" style="margin-top: 0" role="status">
+          <app-icon name="check" />
+          <span>You're in! A welcome note is on its way to <b>{{ subscribedEmail() }}</b>.</span>
+        </div>
+        <button
+          class="btn light sm"
+          type="button"
+          style="border-color: rgba(255, 255, 255, 0.85); color: #fff"
+          (click)="resetSubscription()"
+        >
+          Use a different email
+        </button>
+      </div>
+    } @else {
+      <form class="news-form" novalidate (submit)="subscribe($event)">
+        <input
+          class="input"
+          [class.invalid]="hasError()"
+          type="email"
+          name="newsletterEmail"
+          autocomplete="email"
+          placeholder="Enter your email"
+          aria-label="Email address for newsletter"
+          [value]="email()"
+          (input)="onEmail($event)"
+          [attr.aria-invalid]="hasError()"
+        />
+        <button class="btn dark" type="submit">Subscribe</button>
+      </form>
+      @if (hasError()) {
+        <div class="news-msg err" role="alert">
+          <app-icon name="alert" />
+          Please enter a valid email address — e.g. you@example.com
+        </div>
+      }
+    }
+  </section>
+
+  <section class="f19-body" aria-label="Site links">
+    @for (col of columns; track col.title) {
+      <div class="f19-col">
+        <h4>{{ col.title }}</h4>
+        @for (link of col.links; track link.label) {
+          @if (link.path) {
+            <a [routerLink]="link.path">{{ link.label }}</a>
+          } @else {
+            <button type="button" (click)="onLink(link)">{{ link.label }}</button>
+          }
+        }
+      </div>
+    }
+  </section>
+
+  <section class="f19-word" aria-label="STRYDE — Own Your Pace">
+    <b aria-hidden="true">STRYDE</b>
+    <small>OWN YOUR PACE</small>
+  </section>
+
+  <section class="f19-bottom" aria-label="Legal and credits">
+    <div class="f19-copy">
+      <span>© 2026 STRYDE. All rights reserved.</span>
+      <span class="fcredits">
+        <span>
+          Built by
+          <a
+            class="fcredit-link"
+            href="https://www.linkedin.com/in/ziadassahi/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Ziad As-Sahi on LinkedIn (opens in a new tab)"
+          >
+            Ziad As-Sahi
+            <app-icon name="linkedin" />
+          </a>
+        </span>
+        <span class="fdot" aria-hidden="true">·</span>
+        <span>
+          Designed by
+          <a
+            class="fcredit-link"
+            href="https://www.linkedin.com/in/eyadtamim/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Eyad Tamim on LinkedIn (opens in a new tab)"
+          >
+            Eyad Tamim
+            <app-icon name="linkedin" />
+          </a>
+        </span>
+      </span>
+    </div>
+
+    <div class="f19-legal">
+      <div class="bl">
+        <button type="button" (click)="onLink({ label: 'Privacy' })">Privacy</button>
+        <button type="button" (click)="onLink({ label: 'Terms' })">Terms</button>
+        <button type="button" (click)="onLink({ label: 'Cookies' })">Cookies</button>
+        <button type="button" (click)="onLink({ label: 'Accessibility' })">Accessibility</button>
+      </div>
+      <div class="flang"><b>EN / USD</b></div>
+    </div>
+  </section>
+</div>

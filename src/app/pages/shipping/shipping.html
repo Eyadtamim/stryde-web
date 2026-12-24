@@ -1,0 +1,301 @@
+<div class="page-pad page-enter">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span class="sep">/</span>
+    <a routerLink="/bag">Checkout</a>
+    <span class="sep">/</span>
+    <b>Shipping</b>
+  </nav>
+
+  <div class="title-row">
+    <div>
+      <h1 class="display page-title">Shipping</h1>
+      <div class="page-sub">Where should we send your order?</div>
+    </div>
+    <a class="link-arrow" routerLink="/bag">Back to bag</a>
+  </div>
+
+  <nav class="steps" aria-label="Checkout progress">
+    <a class="done" routerLink="/bag">01 Bag</a>
+    <i>—</i>
+    <b aria-current="step">02 Shipping</b>
+    <i>—</i>
+    <span>03 Payment</span>
+    <i>—</i>
+    <span>04 Confirmation</span>
+  </nav>
+
+  <form class="checkout-grid" novalidate (submit)="continueToPayment(); $event.preventDefault()">
+    <div>
+      <section class="form-card" aria-labelledby="contact-title">
+        <div class="sec-title" id="contact-title">Contact</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ship-email">Email address</label>
+            <input
+              id="ship-email"
+              class="input"
+              [class.invalid]="showError('email')"
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              [value]="values().email"
+              (input)="set('email', $event)"
+              (blur)="blur('email')"
+              [attr.aria-invalid]="showError('email')"
+            />
+            @if (errorFor('email'); as err) {
+              <span class="err">{{ err }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="ship-phone">Phone number</label>
+            <input
+              id="ship-phone"
+              class="input"
+              [class.invalid]="showError('phone')"
+              type="tel"
+              name="phone"
+              autocomplete="tel"
+              placeholder="+20 100 123 4567"
+              [value]="values().phone"
+              (input)="set('phone', $event)"
+              (blur)="blur('phone')"
+              [attr.aria-invalid]="showError('phone')"
+            />
+            @if (errorFor('phone'); as err) {
+              <span class="err">{{ err }}</span>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="form-card" aria-labelledby="address-title">
+        <div class="sec-title" id="address-title">Shipping address</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="ship-first">First name</label>
+            <input
+              id="ship-first"
+              class="input"
+              [class.invalid]="showError('firstName')"
+              type="text"
+              name="firstName"
+              autocomplete="given-name"
+              placeholder="First name"
+              [value]="values().firstName"
+              (input)="set('firstName', $event)"
+              (blur)="blur('firstName')"
+              [attr.aria-invalid]="showError('firstName')"
+            />
+            @if (errorFor('firstName'); as err) {
+              <span class="err">{{ err }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="ship-last">Last name</label>
+            <input
+              id="ship-last"
+              class="input"
+              [class.invalid]="showError('lastName')"
+              type="text"
+              name="lastName"
+              autocomplete="family-name"
+              placeholder="Last name"
+              [value]="values().lastName"
+              (input)="set('lastName', $event)"
+              (blur)="blur('lastName')"
+              [attr.aria-invalid]="showError('lastName')"
+            />
+            @if (errorFor('lastName'); as err) {
+              <span class="err">{{ err }}</span>
+            }
+          </div>
+          <div class="field span2">
+            <label for="ship-street">Street address</label>
+            <input
+              id="ship-street"
+              class="input"
+              [class.invalid]="showError('street')"
+              type="text"
+              name="street"
+              autocomplete="street-address"
+              placeholder="House number and street name"
+              [value]="values().street"
+              (input)="set('street', $event)"
+              (blur)="blur('street')"
+              [attr.aria-invalid]="showError('street')"
+            />
+            @if (errorFor('street'); as err) {
+              <span class="err">{{ err }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="ship-apt">Apartment / suite <span class="muted" style="font-weight: 500; text-transform: none; letter-spacing: 0">(optional)</span></label>
+            <input
+              id="ship-apt"
+              class="input"
+              type="text"
+              name="apt"
+              autocomplete="address-line2"
+              placeholder="Apt, floor, building"
+              [value]="values().apt"
+              (input)="set('apt', $event)"
+            />
+          </div>
+          <div class="field">
+            <label for="ship-city">City</label>
+            <input
+              id="ship-city"
+              class="input"
+              [class.invalid]="showError('city')"
+              type="text"
+              name="city"
+              autocomplete="address-level2"
+              placeholder="City"
+              [value]="values().city"
+              (input)="set('city', $event)"
+              (blur)="blur('city')"
+              [attr.aria-invalid]="showError('city')"
+            />
+            @if (errorFor('city'); as err) {
+              <span class="err">{{ err }}</span>
+            }
+          </div>
+
+          @if (requireGovernorate()) {
+            <div class="field">
+              <label for="ship-gov">Governorate</label>
+              <select
+                id="ship-gov"
+                class="input"
+                [class.invalid]="showError('governorate')"
+                name="governorate"
+                [value]="values().governorate"
+                (change)="selectProvince($event)"
+                (blur)="blur('governorate')"
+                [attr.aria-invalid]="showError('governorate')"
+              >
+                <option value="" disabled>Select governorate</option>
+                @for (province of provinces(); track province) {
+                  <option [value]="province" [selected]="values().governorate === province">{{ province }}</option>
+                }
+              </select>
+              @if (errorFor('governorate'); as err) {
+                <span class="err">{{ err }}</span>
+              }
+            </div>
+          } @else {
+            <div class="field">
+              <label for="ship-gov">State / region</label>
+              <input
+                id="ship-gov"
+                class="input"
+                type="text"
+                name="governorate"
+                autocomplete="address-level1"
+                placeholder="State / region"
+                [value]="values().governorate"
+                (input)="set('governorate', $event)"
+              />
+            </div>
+          }
+
+          <div class="field">
+            <label for="ship-zip">Postal code</label>
+            <input
+              id="ship-zip"
+              class="input"
+              [class.invalid]="showError('postalCode')"
+              type="text"
+              name="postalCode"
+              autocomplete="postal-code"
+              placeholder="e.g. 11511"
+              [value]="values().postalCode"
+              (input)="set('postalCode', $event)"
+              (blur)="blur('postalCode')"
+              [attr.aria-invalid]="showError('postalCode')"
+            />
+            @if (errorFor('postalCode'); as err) {
+              <span class="err">{{ err }}</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="ship-country">Country</label>
+            <select
+              id="ship-country"
+              class="input"
+              name="country"
+              [value]="values().country"
+              (change)="set('country', $event)"
+            >
+              @for (country of countries; track country) {
+                <option [value]="country" [selected]="values().country === country">{{ country }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <label class="check-row" style="margin-top: 16px">
+          <input type="checkbox" name="saveAddress" [checked]="values().saveAddress" (change)="setSaveAddress($event)" />
+          <span class="box"><app-icon name="check" /></span>
+          Save this address for next time
+        </label>
+      </section>
+
+      <section class="form-card" aria-labelledby="delivery-title">
+        <div class="sec-title" id="delivery-title">Delivery method</div>
+        <div class="radio-grid" role="radiogroup" aria-label="Delivery method">
+          <label class="radio-card" [class.on]="delivery() === 'standard'">
+            <input
+              type="radio"
+              name="delivery"
+              value="standard"
+              [checked]="delivery() === 'standard'"
+              (change)="chooseDelivery('standard')"
+            />
+            <span class="radio-dot"></span>
+            <span class="rc-body">
+              <b>Standard delivery</b>
+              <small>3–5 business days · {{ standardEstimate }}</small>
+            </span>
+            <span class="rc-price">{{ cart.shippingLabel('standard') }}</span>
+          </label>
+
+          <label class="radio-card" [class.on]="delivery() === 'express'">
+            <input
+              type="radio"
+              name="delivery"
+              value="express"
+              [checked]="delivery() === 'express'"
+              (change)="chooseDelivery('express')"
+            />
+            <span class="radio-dot"></span>
+            <span class="rc-body">
+              <b>Express delivery</b>
+              <small>1–2 business days · {{ expressEstimate }}</small>
+            </span>
+            <span class="rc-price">{{ cart.shippingLabel('express') }}</span>
+          </label>
+        </div>
+        @if (cart.amountToFreeShipping() > 0) {
+          <p class="promo-hint" style="margin: 12px 0 0">
+            Standard delivery is free on orders over $75 — you're
+            <b>${{ cart.amountToFreeShipping().toFixed(2) }}</b> away.
+          </p>
+        }
+      </section>
+    </div>
+
+    <aside aria-label="Order summary">
+      <app-order-summary
+        mode="checkout"
+        [delivery]="delivery()"
+        ctaLabel="Continue to payment"
+        (cta)="continueToPayment()"
+      />
+    </aside>
+  </form>
+</div>

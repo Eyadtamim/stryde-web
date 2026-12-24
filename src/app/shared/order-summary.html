@@ -1,0 +1,123 @@
+<div class="summary">
+  <div class="sum-title">Order summary</div>
+
+  @if (mode() === 'checkout') {
+    @for (item of cart.items(); track item.key) {
+      <div class="sum-item">
+        <div class="sum-thumb"><img [src]="item.image" [alt]="item.name" /></div>
+        <div class="si-body">
+          <div class="si-name">{{ item.name }}</div>
+          <div class="si-meta">Size {{ item.size }} · {{ item.color }} · Qty {{ item.qty }}</div>
+        </div>
+        <span class="si-price">{{ lineTotal(item.price, item.qty) }}</span>
+      </div>
+    }
+    <div class="divider"></div>
+  }
+
+  @if (mode() === 'bag') {
+    <form class="promo-row" (submit)="applyPromo($event)">
+      <input
+        class="input"
+        type="text"
+        name="promo"
+        placeholder="Promo code"
+        autocomplete="off"
+        aria-label="Promo code"
+        [value]="promoInput()"
+        (input)="onPromoInput($event)"
+      />
+      <button class="btn dark" type="submit">Apply</button>
+    </form>
+    @if (cart.promo(); as promo) {
+      <div class="promo-applied">
+        <span class="pa-code">{{ promo.code }}</span>
+        <span>· {{ promo.label }} applied</span>
+        <button type="button" (click)="removePromo()" aria-label="Remove promo code">
+          <app-icon name="x" />
+        </button>
+      </div>
+    } @else {
+      <div class="promo-hint">
+        Try
+        <button type="button" (click)="applyHint('STRYDE10')">STRYDE10</button>
+        for 10% off
+      </div>
+    }
+  }
+
+  <div class="sum-line">
+    <span>
+      Subtotal
+      @if (mode() === 'checkout' && cart.count() > 0) {
+        <small> · {{ cart.count() }} {{ cart.count() === 1 ? 'item' : 'items' }}</small>
+      }
+    </span>
+    <b>{{ money(cart.subtotal()) }}</b>
+  </div>
+
+  @if (cart.discount() > 0) {
+    <div class="sum-line discount">
+      <span>
+        Discount
+        @if (cart.promo(); as promo) {
+          ({{ promo.code }})
+        }
+      </span>
+      <b>−{{ money(cart.discount()) }}</b>
+    </div>
+  }
+
+  <div class="sum-line">
+    <span>
+      Shipping
+      @if (mode() === 'checkout') {
+        ({{ delivery() === 'express' ? 'Express' : 'Standard' }})
+      }
+    </span>
+    <b>{{ shippingText() }}</b>
+  </div>
+
+  @if (mode() === 'bag') {
+    @if (cart.amountToFreeShipping() > 0) {
+      <div class="ship-nudge">
+        Add <b>{{ freeShipGap() }}</b> more for free standard shipping
+        <div class="ship-bar"><i [style.width.%]="cart.freeShippingProgress()"></i></div>
+      </div>
+    } @else {
+      <div class="ship-nudge unlocked">
+        <app-icon name="truck" />
+        Free standard shipping unlocked
+      </div>
+    }
+    <div class="sum-line"><span>Estimated taxes</span><b>Included</b></div>
+  }
+
+  <div class="sum-total">
+    <span>{{ modeLabel() }}</span>
+    <span>{{ totalText() }}</span>
+  </div>
+
+  <button class="btn primary block lg" type="button" [disabled]="ctaDisabled()" (click)="cta.emit()">
+    @if (busy()) {
+      <span class="spinner" aria-hidden="true"></span>
+    }
+    {{ ctaLabel() }}
+  </button>
+
+  @if (mode() === 'bag') {
+    <div class="sum-note">
+      <app-icon name="shield" />
+      Secure checkout · Free returns within 30 days
+    </div>
+    <div class="pay-badges" aria-hidden="true">
+      <span>VISA</span><span>MASTERCARD</span><span>AMEX</span><span>PAYPAL</span><span>APPLE PAY</span>
+    </div>
+  } @else {
+    <div class="secure-note">
+      <app-icon name="lock" />
+      Secure checkout · 256-bit SSL encryption
+    </div>
+    <div class="sum-note">By placing your order you agree to our Terms &amp; Privacy Policy.</div>
+  }
+</div>

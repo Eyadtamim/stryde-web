@@ -1,0 +1,37 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthService } from './auth.service';
+import { CartService } from './cart.service';
+import { CheckoutService } from './checkout.service';
+import { ToastService } from './toast.service';
+
+export const bagNotEmptyGuard: CanActivateFn = () => {
+  const cart = inject(CartService);
+  if (!cart.isEmpty()) return true;
+  inject(ToastService).info('Your bag is empty — add something you love first');
+  return inject(Router).createUrlTree(['/bag']);
+};
+
+export const shippingEnteredGuard: CanActivateFn = () => {
+  const cart = inject(CartService);
+  const checkout = inject(CheckoutService);
+  const router = inject(Router);
+  const toast = inject(ToastService);
+
+  if (cart.isEmpty()) {
+    toast.info('Your bag is empty — add something you love first');
+    return router.createUrlTree(['/bag']);
+  }
+  if (!checkout.shipping()) {
+    toast.info('Add your shipping details to continue');
+    return router.createUrlTree(['/checkout/shipping']);
+  }
+  return true;
+};
+
+export const authGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  if (auth.isLoggedIn()) return true;
+  inject(ToastService).info('Log in to view your account');
+  return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+};

@@ -1,0 +1,115 @@
+<app-auth-shell
+  headline="Your Next Move&#10;Starts Here."
+  sub="Become a STRYDE member for early access to drops, free returns and member-only offers — it is free and takes less than a minute."
+>
+  <div class="auth-wrap">
+    <div class="auth-kicker">Membership</div>
+    <h1 class="auth-title">Join STRYDE.</h1>
+    <p class="auth-text">Become a member — free, instant, and built around the way you move.</p>
+
+    <form class="auth-form" novalidate (submit)="submit($event)">
+      @if (serverError()) {
+        <div class="alert err" role="alert">
+          <app-icon name="alert" />
+          <div>{{ serverError() }}</div>
+        </div>
+      }
+      <div class="form-grid">
+        <div class="field">
+          <label for="join-first">First name</label>
+          <input
+            id="join-first"
+            class="input"
+            [class.invalid]="show('firstName')"
+            type="text"
+            name="firstName"
+            autocomplete="given-name"
+            placeholder="Ziad"
+            [value]="firstName()"
+            (input)="set('firstName', $event)"
+          />
+          @if (show('firstName')) {
+            <span class="err">{{ errors().firstName }}</span>
+          }
+        </div>
+        <div class="field">
+          <label for="join-last">Last name</label>
+          <input
+            id="join-last"
+            class="input"
+            [class.invalid]="show('lastName')"
+            type="text"
+            name="lastName"
+            autocomplete="family-name"
+            placeholder="As-Sahi"
+            [value]="lastName()"
+            (input)="set('lastName', $event)"
+          />
+          @if (show('lastName')) {
+            <span class="err">{{ errors().lastName }}</span>
+          }
+        </div>
+        <div class="field span2">
+          <label for="join-email">Email address</label>
+          <input
+            id="join-email"
+            class="input"
+            [class.invalid]="show('email') || !!serverError()"
+            type="email"
+            name="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            [value]="email()"
+            (input)="set('email', $event)"
+          />
+          @if (show('email')) {
+            <span class="err">{{ errors().email }}</span>
+          }
+        </div>
+        <div class="field span2">
+          <label for="join-password">Password</label>
+          <input
+            id="join-password"
+            class="input"
+            [class.invalid]="show('password')"
+            type="password"
+            name="password"
+            autocomplete="new-password"
+            placeholder="••••••••"
+            [value]="password()"
+            (input)="set('password', $event)"
+          />
+          @if (show('password')) {
+            <span class="err">{{ errors().password }}</span>
+          } @else {
+            <span class="hint">At least 8 characters</span>
+          }
+        </div>
+      </div>
+
+      <div>
+        <label class="check-row">
+          <input type="checkbox" name="terms" [checked]="terms()" (change)="setTerms($event)" />
+          <span class="box"><app-icon name="check" /></span>
+          I agree to the <a routerLink="/footer">Terms</a> &amp;
+          <a routerLink="/footer">Privacy Policy</a>.
+        </label>
+        @if (show('terms')) {
+          <span class="err" style="display: block; margin-top: 6px">{{ errors().terms }}</span>
+        }
+      </div>
+
+      <button class="btn primary block lg" type="submit">
+        Join now
+        <app-icon name="arrow-right" />
+      </button>
+      <div class="or">or</div>
+      <app-google-signin (signedIn)="completeGoogle($event)" />
+    </form>
+
+    <div class="auth-foot">
+      Already a member?
+      <a routerLink="/login">Log in</a>
+    </div>
+  </div>
+</app-auth-shell>

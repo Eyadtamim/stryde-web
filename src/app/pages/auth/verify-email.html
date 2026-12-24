@@ -1,0 +1,70 @@
+<app-auth-shell
+  headline="One Step Closer."
+  sub="We just sent a 6-digit verification code to your inbox. Enter it below to unlock your account."
+>
+  <div class="auth-wrap">
+    <div class="auth-icon"><app-icon name="mail" /></div>
+    <div class="auth-kicker">Verify email</div>
+    <h1 class="auth-title">Check your email.</h1>
+    <p class="auth-text">
+      We sent a 6-digit code to <b>{{ email() || 'your email address' }}</b>. Enter it below to verify
+      your email address.
+    </p>
+
+    <form class="auth-form" novalidate (submit)="verify($event)">
+      <div class="otp-row" [class.shake]="shaking()" role="group" aria-label="6-digit verification code">
+        @for (i of slots; track i) {
+          <input
+            #otpBox
+            class="otp"
+            [class.filled]="digits()[i] !== ''"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="1"
+            [attr.aria-label]="'Digit ' + (i + 1) + ' of 6'"
+            [value]="digits()[i]"
+            (input)="onInput(i, $event)"
+            (keydown)="onKeydown(i, $event)"
+            (paste)="onPaste(i, $event)"
+            (focus)="selectBox($event)"
+          />
+        }
+      </div>
+
+      @if (error()) {
+        <div class="alert err" role="alert">
+          <app-icon name="alert" />
+          <div>{{ error() }}</div>
+        </div>
+      }
+
+      <div class="demo-hint">
+        <b>Demo code:</b> {{ demoCode }} — enter it above to verify your email.
+      </div>
+
+      <div class="row-between">
+        <span class="otp-msg">Didn't get the code?</span>
+        <button
+          class="forgot-link"
+          type="button"
+          [class.off]="cooldown() > 0"
+          [disabled]="cooldown() > 0"
+          (click)="resend()"
+        >
+          {{ resendLabel() }}
+        </button>
+      </div>
+
+      <button class="btn primary block lg" type="submit">
+        Verify email
+        <app-icon name="arrow-right" />
+      </button>
+    </form>
+
+    <div class="auth-foot">
+      Wrong email address?
+      <a routerLink="/signup">Change email</a>
+    </div>
+  </div>
+</app-auth-shell>

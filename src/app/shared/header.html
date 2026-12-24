@@ -1,0 +1,150 @@
+<header class="site-header" [class.menu-open]="menuOpen()">
+  <div class="topbar">
+    <span>OWN YOUR PACE &nbsp;—&nbsp; <b>THE NEW SEASON DROP IS HERE</b></span>
+  </div>
+
+  <div class="site-head">
+    <button
+      class="m-burger"
+      type="button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="mobile-menu"
+      aria-label="Open menu"
+    >
+      <app-icon [name]="menuOpen() ? 'x' : 'menu'" />
+    </button>
+
+    <a class="brand" routerLink="/" aria-label="STRYDE home" (click)="closePanels()">
+      <span class="mark" aria-hidden="true"><i></i><i></i></span>STRYDE
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      @for (link of navLinks; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="active"
+          [class.sale]="link.sale"
+          [attr.aria-label]="link.label"
+        >
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+
+    <div class="head-tools">
+      <form class="searchbox" role="search" (submit)="submitSearch($event)">
+        <app-icon name="search" />
+        <input
+          type="search"
+          name="q"
+          placeholder="Explore fashion"
+          autocomplete="off"
+          aria-label="Search products"
+          [value]="term()"
+          (input)="onInput($event)"
+        />
+      </form>
+
+      <button
+        class="hicon m-search-btn"
+        type="button"
+        (click)="toggleSearch()"
+        [attr.aria-expanded]="searchOpen()"
+        aria-label="Search products"
+      >
+        <app-icon [name]="searchOpen() ? 'x' : 'search'" />
+      </button>
+
+      <a class="hicon" routerLink="/favorites" aria-label="Favorites" title="Favorites">
+        <app-icon name="heart" />
+      </a>
+
+      <a
+        class="hicon"
+        routerLink="/bag"
+        [attr.aria-label]="'Shopping bag — ' + cart.count() + ' items'"
+        title="Shopping bag"
+      >
+        <app-icon name="bag" />
+        @if (cart.count() > 0) {
+          <span class="hbadge">{{ cart.count() > 99 ? '99+' : cart.count() }}</span>
+        }
+      </a>
+
+      @if (auth.user(); as user) {
+        <a
+          class="hicon huser"
+          routerLink="/profile"
+          [attr.aria-label]="'My profile — ' + user.firstName"
+          [title]="'Hi, ' + user.firstName"
+        >
+          <span>{{ auth.initials() }}</span>
+        </a>
+      } @else {
+        <a class="hicon" routerLink="/welcome" aria-label="Sign in or create account" title="Sign in">
+          <app-icon name="user" />
+        </a>
+      }
+
+      <span class="lang" aria-hidden="true">EN</span>
+    </div>
+  </div>
+
+  @if (searchOpen()) {
+    <form class="m-search" role="search" (submit)="submitSearch($event)">
+      <div class="ms-field">
+        <app-icon name="search" />
+        <input
+          #mobileSearch
+          type="search"
+          name="q"
+          placeholder="Search products…"
+          autocomplete="off"
+          aria-label="Search products"
+          [value]="term()"
+          (input)="onInput($event)"
+        />
+      </div>
+      <button class="btn dark" type="submit">Search</button>
+    </form>
+  }
+
+  @if (menuOpen()) {
+    <div class="m-menu" id="mobile-menu">
+      <nav aria-label="Mobile navigation">
+        @for (link of navLinks; track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            [class.sale]="link.sale"
+            (click)="closePanels()"
+          >
+            {{ link.label }}
+            <app-icon name="arrow-right" />
+          </a>
+        }
+        <a routerLink="/ai-stylist" (click)="closePanels()">
+          STRYDE AI Stylist
+          <app-icon name="sparkle" />
+        </a>
+        <a routerLink="/favorites" (click)="closePanels()">
+          Favorites
+          <app-icon name="heart" />
+        </a>
+        <a routerLink="/bag" (click)="closePanels()">
+          Shopping bag ({{ cart.count() }})
+          <app-icon name="bag" />
+        </a>
+      </nav>
+      <div class="m-menu-foot">
+        @if (auth.isLoggedIn()) {
+          <a class="btn dark" routerLink="/profile" (click)="closePanels()">My profile</a>
+        } @else {
+          <a class="btn dark" routerLink="/welcome" (click)="closePanels()">Sign in</a>
+        }
+        <a class="btn outline" routerLink="/footer" (click)="closePanels()">Help &amp; newsletter</a>
+      </div>
+    </div>
+  }
+</header>

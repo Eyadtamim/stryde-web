@@ -1,0 +1,264 @@
+<div class="page-pad page-enter">
+  <nav class="crumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span class="sep">/</span>
+    @if (config(); as cfg) {
+      <b>{{ cfg.title }}</b>
+    } @else {
+      <b>Not found</b>
+    }
+  </nav>
+
+  @if (config(); as cfg) {
+    <div class="title-row">
+      <div>
+        <h1 class="display page-title">{{ cfg.title }}</h1>
+        <p class="page-sub">
+          {{ cfg.tagline }} <b>· {{ filtered().length }} {{ filtered().length === 1 ? 'style' : 'styles' }}</b>
+        </p>
+      </div>
+      <button class="link-arrow" type="button" (click)="guideOpen.set(true)">
+        Size guide
+        <app-icon name="arrow-right" />
+      </button>
+    </div>
+
+    <div class="filters" role="toolbar" aria-label="Filter products">
+      <div class="filter-wrap">
+        <button
+          class="filter-pill"
+          type="button"
+          [class.open]="openPanel() === 'category'"
+          [class.has-value]="types().length > 0"
+          [attr.aria-expanded]="openPanel() === 'category'"
+          (click)="togglePanel('category')"
+        >
+          Category
+          @if (types().length) {
+            <span class="cnt">{{ types().length }}</span>
+          }
+          <span class="chev"><app-icon name="chevron-down" /></span>
+        </button>
+        @if (openPanel() === 'category') {
+          <div class="fpop" role="group" aria-label="Filter by category">
+            <div class="fpop-title">Product type</div>
+            @for (option of typeOptions(); track option.value) {
+              <button
+                class="fopt"
+                type="button"
+                [class.on]="types().includes(option.value)"
+                [attr.aria-pressed]="types().includes(option.value)"
+                (click)="toggleType(option.value)"
+              >
+                <span class="cbox"><app-icon name="check" /></span>
+                {{ option.label }}
+                <span class="fcount">{{ option.count }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="filter-wrap">
+        <button
+          class="filter-pill"
+          type="button"
+          [class.open]="openPanel() === 'size'"
+          [class.has-value]="sizes().length > 0"
+          [attr.aria-expanded]="openPanel() === 'size'"
+          (click)="togglePanel('size')"
+        >
+          Size
+          @if (sizes().length) {
+            <span class="cnt">{{ sizes().length }}</span>
+          }
+          <span class="chev"><app-icon name="chevron-down" /></span>
+        </button>
+        @if (openPanel() === 'size') {
+          <div class="fpop" role="group" aria-label="Filter by size">
+            <div class="fpop-title">Pick your size</div>
+            @for (option of sizeOptions(); track option.value) {
+              <button
+                class="fopt"
+                type="button"
+                [class.on]="sizes().includes(option.value)"
+                [attr.aria-pressed]="sizes().includes(option.value)"
+                (click)="toggleSize(option.value)"
+              >
+                <span class="cbox"><app-icon name="check" /></span>
+                {{ option.label }}
+                <span class="fcount">{{ option.count }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="filter-wrap">
+        <button
+          class="filter-pill"
+          type="button"
+          [class.open]="openPanel() === 'color'"
+          [class.has-value]="colors().length > 0"
+          [attr.aria-expanded]="openPanel() === 'color'"
+          (click)="togglePanel('color')"
+        >
+          Color
+          @if (colors().length) {
+            <span class="cnt">{{ colors().length }}</span>
+          }
+          <span class="chev"><app-icon name="chevron-down" /></span>
+        </button>
+        @if (openPanel() === 'color') {
+          <div class="fpop" role="group" aria-label="Filter by color">
+            <div class="fpop-title">Color family</div>
+            @for (option of colorOptions(); track option.value) {
+              <button
+                class="fopt"
+                type="button"
+                [class.on]="colors().includes(option.value)"
+                [attr.aria-pressed]="colors().includes(option.value)"
+                (click)="toggleColor(option.value)"
+              >
+                <span class="cbox"><app-icon name="check" /></span>
+                {{ option.label }}
+                <span class="swatch-dot" [style.background]="option.hex"></span>
+                <span class="fcount">{{ option.count }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="filter-wrap">
+        <button
+          class="filter-pill"
+          type="button"
+          [class.open]="openPanel() === 'price'"
+          [class.has-value]="prices().length > 0"
+          [attr.aria-expanded]="openPanel() === 'price'"
+          (click)="togglePanel('price')"
+        >
+          Price
+          @if (prices().length) {
+            <span class="cnt">{{ prices().length }}</span>
+          }
+          <span class="chev"><app-icon name="chevron-down" /></span>
+        </button>
+        @if (openPanel() === 'price') {
+          <div class="fpop" role="group" aria-label="Filter by price">
+            <div class="fpop-title">Price range</div>
+            @for (option of priceOptions(); track option.value) {
+              <button
+                class="fopt"
+                type="button"
+                [class.on]="prices().includes(option.value)"
+                [attr.aria-pressed]="prices().includes(option.value)"
+                (click)="togglePrice(option.value)"
+              >
+                <span class="cbox"><app-icon name="check" /></span>
+                {{ option.label }}
+                <span class="fcount">{{ option.count }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (hasFilters()) {
+        <button class="fclear" type="button" (click)="clearFilters()">Clear all</button>
+      }
+
+      <div class="sort">
+        <button
+          class="sort-btn"
+          type="button"
+          [attr.aria-expanded]="openPanel() === 'sort'"
+          aria-haspopup="listbox"
+          (click)="togglePanel('sort')"
+        >
+          Sort: <b>{{ sortLabel() }}</b>
+          <app-icon name="chevron-down" />
+        </button>
+        @if (openPanel() === 'sort') {
+          <div class="fpop right" role="listbox" aria-label="Sort products">
+            <div class="fpop-title">Sort by</div>
+            @for (option of sortOptions; track option.value) {
+              <button
+                class="fopt radio"
+                type="button"
+                role="option"
+                [attr.aria-selected]="sort() === option.value"
+                [class.on]="sort() === option.value"
+                (click)="setSort(option.value)"
+              >
+                <span class="cbox"><app-icon name="check" /></span>
+                {{ option.label }}
+              </button>
+            }
+            @if (sort() !== 'featured') {
+              <button class="fopt" type="button" (click)="clearSort()">
+                <span class="cbox" style="border-style: dashed"></span>
+                Reset to featured
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (chips().length) {
+      <div class="active-chips" aria-label="Active filters">
+        @for (chip of chips(); track chip.key + chip.value) {
+          <span class="achip">
+            {{ chip.label }}
+            <button type="button" (click)="removeChip(chip)" [attr.aria-label]="'Remove ' + chip.label">
+              <app-icon name="x" />
+            </button>
+          </span>
+        }
+      </div>
+    }
+
+    @if (filtered().length) {
+      <p class="results-note" aria-live="polite">
+        Showing {{ visibleProducts().length }} of {{ filtered().length }}
+        {{ filtered().length === 1 ? 'product' : 'products' }}
+      </p>
+      <div class="grid3">
+        @for (product of visibleProducts(); track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+      @if (hasMore()) {
+        <div class="load-more">
+          <button class="btn outline lg" type="button" (click)="loadMore()">
+            Load more ({{ remainingCount() }})
+          </button>
+        </div>
+      }
+    } @else {
+      <div class="empty-state">
+        <span class="es-icon"><app-icon name="filter" /></span>
+        <h2 class="display">No matches</h2>
+        <p>Nothing fits those filters right now. Loosen things up or clear them to see the full collection.</p>
+        <div class="es-actions">
+          <button class="btn dark" type="button" (click)="clearFilters()">Clear filters</button>
+          <a class="btn outline" routerLink="/">Back to home</a>
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="empty-state">
+      <span class="es-icon"><app-icon name="alert" /></span>
+      <h2 class="display">Category not found</h2>
+      <p>That collection doesn't exist — but the good stuff is one tap away.</p>
+      <div class="es-actions">
+        <a class="btn dark" routerLink="/">Shop home</a>
+        <a class="btn outline" routerLink="/category/new">New arrivals</a>
+      </div>
+    </div>
+  }
+
+  <app-size-guide [open]="guideOpen()" (closed)="guideOpen.set(false)" />
+</div>
