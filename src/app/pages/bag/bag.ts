@@ -19,7 +19,7 @@ export class BagPage {
   private readonly catalog = inject(CatalogService);
   protected readonly cart = inject(CartService);
 
-  protected readonly suggestions = this.catalog.bestSellers.slice(0, 4);
+  protected readonly suggestions = computed(() => this.catalog.bestSellers().slice(0, 4));
   protected readonly itemCountLabel = computed(
     () => `${this.cart.count()} ${this.cart.count() === 1 ? 'item' : 'items'}`,
   );

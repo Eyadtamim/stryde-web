@@ -14,9 +14,8 @@ import {
   expiryValid,
   formatCardNumber,
   formatExpiry,
-  paymentLabel,
 } from '../../core/format';
-import { DeliveryMethod, OrderItem, PayMethod, PaymentDetails } from '../../models/models';
+import { DeliveryMethod, PayMethod, PaymentDetails } from '../../models/models';
 import { Icon } from '../../shared/icon';
 import { OrderSummary } from '../../shared/order-summary';
 
@@ -144,46 +143,36 @@ export class PaymentPage {
     this.processing.set(true);
 
     const delivery = this.delivery();
-    const items: OrderItem[] = this.cart.items().map((item) => ({
-      productId: item.productId,
-      slug: item.slug,
-      name: item.name,
-      category: item.category,
-      image: item.image,
-      price: item.price,
-      size: item.size,
-      color: item.color,
-      qty: item.qty,
-    }));
-    const subtotal = this.cart.subtotal();
-    const discount = this.cart.discount();
-    const promo = this.cart.promo();
-    const shippingCost = this.cart.shippingFor(delivery);
-    const total = this.cart.totalFor(delivery);
-    const deliveryLabel = this.checkout.deliveryLabel(delivery);
-    const deliveryEstimate = this.checkout.estimateLabel(delivery);
 
     setTimeout(() => {
-      const order = this.orders.create({
-        email: shipping.email,
-        shipping,
-        delivery,
-        deliveryLabel,
-        deliveryEstimate,
-        paymentLabel: paymentLabel(details),
-        paymentLast4: details.method === 'card' ? cardLast4(details.cardNumber) : '',
-        items,
-        subtotal,
-        discount,
-        promoCode: promo?.code ?? null,
-        shippingCost,
-        total,
-      });
-      this.cart.clear();
-      this.checkout.reset();
-      this.processing.set(false);
-      this.toast.ok(`Order ${order.id} confirmed — thank you!`);
-      void this.router.navigate(['/confirmation', order.id]);
+      this.orders
+        .placeOrder({
+          items: this.cart.items().map((item) => ({
+            productId: item.productId,
+            size: item.size,
+            color: item.color,
+            qty: item.qty,
+          })),
+          shipping,
+          delivery: { method: delivery },
+          payment: {
+            method: details.method,
+            brand: cardBrand(details.cardNumber),
+            last4: details.method === 'card' ? cardLast4(details.cardNumber) : '',
+          },
+          promoCode: this.cart.promo()?.code ?? null,
+        })
+        .subscribe((order) => {
+          this.processing.set(false);
+          if (!order) {
+            this.toast.err('We could not place your order. Check your bag and try again.');
+            return;
+          }
+          this.cart.clear();
+          this.checkout.reset();
+          this.toast.ok(`Order ${order.id} confirmed — thank you!`);
+          void this.router.navigate(['/confirmation', order.id]);
+        });
     }, 1500);
   }
 }

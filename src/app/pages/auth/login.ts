@@ -84,15 +84,16 @@ export class LoginPage {
     this.authError.set('');
     if (this.hasErrors()) return;
 
-    const result = this.auth.login(this.email(), this.password(), this.remember());
-    if (!result.ok) {
-      this.authError.set(result.error ?? 'Incorrect email or password.');
-      this.toast.err(result.error ?? 'Incorrect email or password.');
-      return;
-    }
-    const user = this.auth.user();
-    this.toast.ok(`Welcome back, ${user?.firstName ?? 'friend'}!`);
-    void this.router.navigateByUrl(this.returnUrl());
+    this.auth.login(this.email(), this.password(), this.remember()).subscribe((result) => {
+      if (!result.ok) {
+        this.authError.set(result.error ?? 'Incorrect email or password.');
+        this.toast.err(result.error ?? 'Incorrect email or password.');
+        return;
+      }
+      const user = this.auth.user();
+      this.toast.ok(`Welcome back, ${user?.firstName ?? 'friend'}!`);
+      void this.router.navigateByUrl(this.returnUrl());
+    });
   }
 
   protected completeGoogle(user: User): void {

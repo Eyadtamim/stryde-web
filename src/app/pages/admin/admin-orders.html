@@ -1,0 +1,63 @@
+<header class="head">
+  <div>
+    <h1>Orders</h1>
+    <p>{{ orders().length }} shown</p>
+  </div>
+  <div class="toolbar">
+    <div class="field">
+      <label for="admin-status-filter">Status</label>
+      <select id="admin-status-filter" [value]="filter()" (change)="setFilter($event)">
+        <option value="">All orders</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</header>
+
+<div class="card">
+  @if (loading()) {
+    <p class="empty">Loading orders…</p>
+  } @else if (orders().length === 0) {
+    <p class="empty">No orders yet.</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Placed</th>
+          <th>Customer</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of orders(); track order.id) {
+          <tr>
+            <td class="name">{{ order.id }}</td>
+            <td class="sub">{{ placedOn(order.createdAt) }}</td>
+            <td>
+              <div>{{ order.shipping.firstName }} {{ order.shipping.lastName }}</div>
+              <div class="sub">{{ order.email }}</div>
+            </td>
+            <td class="sub">
+              @for (item of order.items; track item.productId + item.size) {
+                <div>{{ item.qty }} × {{ item.name }} ({{ item.size }})</div>
+              }
+            </td>
+            <td>{{ money(order.total) }}</td>
+            <td>
+              <select [value]="order.status" (change)="changeStatus(order, $event)">
+                @for (status of statuses; track status) {
+                  <option [value]="status">{{ status }}</option>
+                }
+              </select>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

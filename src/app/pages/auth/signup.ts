@@ -84,19 +84,22 @@ export class SignupPage {
       return;
     }
     const email = this.email().trim().toLowerCase();
-    const result = this.auth.register({
-      firstName: this.firstName().trim(),
-      lastName: this.lastName().trim(),
-      email,
-      password: this.password(),
-    });
-    if (!result.ok) {
-      this.duplicateEmail.set(true);
-      this.toast.err(result.error ?? 'Something went wrong. Please try again.');
-      return;
-    }
-    this.toast.ok(`Account created — we sent a 6-digit code to ${email}. Demo code: 482916`);
-    void this.router.navigate(['/verify-email'], { queryParams: { email } });
+    this.auth
+      .register({
+        firstName: this.firstName().trim(),
+        lastName: this.lastName().trim(),
+        email,
+        password: this.password(),
+      })
+      .subscribe((result) => {
+        if (!result.ok) {
+          this.duplicateEmail.set(true);
+          this.toast.err(result.error ?? 'Something went wrong. Please try again.');
+          return;
+        }
+        this.toast.ok(`Account created — welcome to STRYDE, ${this.firstName().trim()}!`);
+        void this.router.navigate(['/profile']);
+      });
   }
 
   protected completeGoogle(user: User): void {

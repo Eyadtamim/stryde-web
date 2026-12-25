@@ -19,6 +19,7 @@ export class ResetPasswordPage {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly email = signal('');
+  protected readonly code = signal('');
   protected readonly validLink = signal(true);
   protected readonly password = signal('');
   protected readonly confirm = signal('');
@@ -46,8 +47,10 @@ export class ResetPasswordPage {
   constructor() {
     inject(Title).setTitle('Reset password — STRYDE');
     const email = (this.route.snapshot.queryParamMap.get('email') ?? '').trim().toLowerCase();
+    const code = (this.route.snapshot.queryParamMap.get('code') ?? '').trim();
     this.email.set(email);
-    this.validLink.set(!!email && this.auth.hasAccount(email));
+    this.code.set(code);
+    this.validLink.set(!!email && code.length === 6);
   }
 
   protected setPassword(event: Event): void {
@@ -73,13 +76,14 @@ export class ResetPasswordPage {
       this.toast.err('Please fix the highlighted fields');
       return;
     }
-    const result = this.auth.resetPassword(this.email(), this.password());
-    if (!result.ok) {
-      this.validLink.set(false);
-      this.toast.err(result.error ?? 'We could not reset your password.');
-      return;
-    }
-    this.toast.ok('Password updated — log in with your new password');
-    void this.router.navigate(['/login'], { queryParams: { email: this.email() } });
+    this.auth.resetPassword(this.email(), this.code(), this.password()).subscribe((result) => {
+      if (!result.ok) {
+        this.validLink.set(false);
+        this.toast.err(result.error ?? 'We could not reset your password.');
+        return;
+      }
+      this.toast.ok('Password updated — log in with your new password');
+      void this.router.navigate(['/login'], { queryParams: { email: this.email() } });
+    });
   }
 }

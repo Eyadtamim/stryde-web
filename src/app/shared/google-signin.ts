@@ -698,10 +698,16 @@ export class GoogleSignIn {
     this.busy.set(true);
     this.busyEmail.set(profile.email);
     setTimeout(() => {
-      const user = this.auth.signInWithGoogle(profile);
-      this.resetChooser();
-      this.open.set(false);
-      this.signedIn.emit(user);
+      this.auth.signInWithGoogle(profile).subscribe((result) => {
+        this.resetChooser();
+        this.open.set(false);
+        if (!result.ok) {
+          this.toast.err(result.error ?? 'Google sign-in failed.');
+          return;
+        }
+        const user = this.auth.user();
+        if (user) this.signedIn.emit(user);
+      });
     }, 700);
   }
 
@@ -728,28 +734,14 @@ export class GoogleSignIn {
       });
   }
 
-  private async completeRealGoogle(accessToken: string): Promise<void> {
-    try {
-      const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!res.ok) throw new Error('userinfo');
-      const info = (await res.json()) as {
-        email?: string;
-        given_name?: string;
-        family_name?: string;
-        name?: string;
-      };
-      if (!info.email) throw new Error('email');
-      const full = (info.name ?? '').trim().split(' ');
-      const user = this.auth.signInWithGoogle({
-        firstName: info.given_name ?? full[0] ?? info.email.split('@')[0],
-        lastName: info.family_name ?? full.slice(1).join(' '),
-        email: info.email,
-      });
-      this.signedIn.emit(user);
-    } catch {
-      this.toast.err('Google sign-in failed — please try again.');
-    }
+  private completeRealGoogle(accessToken: string): void {
+    this.auth.signInWithGoogleToken(accessToken).subscribe((result) => {
+      if (!result.ok) {
+        this.toast.err(result.error ?? 'Google sign-in failed — please try again.');
+        return;
+      }
+      const user = this.auth.user();
+      if (user) this.signedIn.emit(user);
+    });
   }
 }

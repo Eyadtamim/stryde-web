@@ -1,0 +1,64 @@
+<header class="head">
+  <div>
+    <h1>Products</h1>
+    <p>{{ products().length }} in the catalogue</p>
+  </div>
+  <div class="toolbar">
+    <div class="field">
+      <label for="admin-search">Search</label>
+      <input id="admin-search" type="search" [value]="term()" (input)="search($event)" placeholder="Name, colour, type" />
+    </div>
+    <a class="btn" routerLink="/admin/products/new">New product</a>
+  </div>
+</header>
+
+<div class="card">
+  @if (loading()) {
+    <p class="empty">Loading products…</p>
+  } @else if (products().length === 0) {
+    <p class="empty">No products yet. Create the first one.</p>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Collections</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (product of products(); track product.id) {
+          <tr>
+            <td>
+              @if (thumb(product)) {
+                <img class="thumb" [src]="thumb(product)" [alt]="product.name" />
+              }
+            </td>
+            <td>
+              <div class="name">{{ product.name }}</div>
+              <div class="sub">{{ product.category }} · {{ product.type }}</div>
+            </td>
+            <td>{{ money(product.price) }}</td>
+            <td>{{ product.stock ?? 0 }}</td>
+            <td class="sub">{{ product.collections.join(', ') }}</td>
+            <td>
+              <span class="badge" [class.live]="!product.soldOut" [class.off]="product.soldOut">
+                {{ product.soldOut ? 'Sold out' : 'Live' }}
+              </span>
+            </td>
+            <td>
+              <div class="actions">
+                <a class="btn ghost" routerLink="/admin/products/{{ product.id }}/edit">Edit</a>
+                <button type="button" class="btn danger" (click)="remove(product)">Delete</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

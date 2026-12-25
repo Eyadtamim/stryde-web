@@ -28,6 +28,7 @@ export interface Product {
   colorTags: string[];
   sizes: string[];
   outOfStockSizes?: string[];
+  stock?: number;
   featuredOrder: number;
   createdAt: string;
 }
@@ -97,14 +98,8 @@ export interface User {
   phone: string;
   dob: string;
   country: string;
+  role: 'customer' | 'admin';
   memberSince: string;
-}
-
-export type AuthProvider = 'google';
-
-export interface AccountRecord extends User {
-  password: string;
-  provider?: AuthProvider;
 }
 
 export interface OrderItem {
@@ -121,6 +116,7 @@ export interface OrderItem {
 
 export interface Order {
   id: string;
+  orderNumber: string;
   createdAt: string;
   email: string;
   shipping: ShippingDetails;

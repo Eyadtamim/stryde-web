@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
 import { isValidEmail } from '../../core/format';
@@ -16,6 +16,7 @@ import { Icon } from '../../shared/icon';
 export class ForgotPasswordPage {
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
 
   protected readonly email = signal('');
   protected readonly attempted = signal(false);
@@ -51,13 +52,18 @@ export class ForgotPasswordPage {
     if (this.emailError()) return;
 
     const email = this.email().trim().toLowerCase();
-    if (!this.auth.hasAccount(email)) {
-      this.notFound.set(true);
-      this.toast.err('No account found with that email');
-      return;
-    }
-    this.sent.set(true);
-    this.toast.ok(`Reset link sent to ${email}`);
+    this.auth.forgotPassword(email).subscribe({
+      next: (response) => {
+        this.sent.set(true);
+        this.toast.ok(`Reset link sent to ${email}`);
+        if (response?.devCode) {
+          void this.router.navigate(['/reset-password'], {
+            queryParams: { email, code: response.devCode },
+          });
+        }
+      },
+      error: () => this.toast.err('We could not send the reset code. Try again in a moment.'),
+    });
   }
 
   protected restart(): void {

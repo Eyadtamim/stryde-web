@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, bagNotEmptyGuard, shippingEnteredGuard } from './core/guards';
+import { adminGuard, authGuard, bagNotEmptyGuard, shippingEnteredGuard } from './core/guards';
 import { HomePage } from './pages/home/home';
 
 export const routes: Routes = [
@@ -83,6 +83,34 @@ export const routes: Routes = [
     path: 'footer',
     data: { hideFooter: true },
     loadComponent: () => import('./pages/footer-page/footer-page').then((m) => m.FooterPage),
+  },
+
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    data: { hideFooter: true },
+    loadComponent: () => import('./pages/admin/admin-layout').then((m) => m.AdminLayout),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'products' },
+      {
+        path: 'products',
+        loadComponent: () => import('./pages/admin/admin-products').then((m) => m.AdminProducts),
+      },
+      {
+        path: 'products/new',
+        loadComponent: () =>
+          import('./pages/admin/admin-product-form').then((m) => m.AdminProductForm),
+      },
+      {
+        path: 'products/:id/edit',
+        loadComponent: () =>
+          import('./pages/admin/admin-product-form').then((m) => m.AdminProductForm),
+      },
+      {
+        path: 'orders',
+        loadComponent: () => import('./pages/admin/admin-orders').then((m) => m.AdminOrders),
+      },
+    ],
   },
 
   {

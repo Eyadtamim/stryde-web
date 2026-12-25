@@ -327,7 +327,7 @@
 
 @media (max-width: 860px) {
   .auth-page {
-    flex-direction: column;
+    flex-direction: column-reverse;
     min-height: 100vh;
   }
 
@@ -369,6 +369,17 @@
     width: 100%;
     padding: 20px var(--pad) 36px;
     flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .auth-right .auth-top {
+    order: 2;
+    margin-top: 18px;
+  }
+
+  .auth-right .auth-wrap {
+    order: 1;
   }
 
   .auth-wrap {

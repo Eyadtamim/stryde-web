@@ -35,3 +35,13 @@ export const authGuard: CanActivateFn = (_route, state) => {
   inject(ToastService).info('Log in to view your account');
   return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
+
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const toast = inject(ToastService);
+
+  if (auth.isAdmin()) return true;
+  toast.info('That area is for store admins');
+  return router.createUrlTree(['/login'], { queryParams: { returnUrl: '/admin' } });
+};

@@ -1,0 +1,17 @@
+<div class="admin">
+  <aside class="side">
+    <div class="brand">STRYDE<span>.</span>admin</div>
+    <nav>
+      <a routerLink="/admin/products" routerLinkActive="active">Products</a>
+      <a routerLink="/admin/orders" routerLinkActive="active">Orders</a>
+      <a routerLink="/">View store</a>
+    </nav>
+    <div class="foot">
+      <strong>{{ auth.user()?.email }}</strong>
+      <button type="button" class="btn ghost" (click)="logout()">Log out</button>
+    </div>
+  </aside>
+  <section class="body">
+    <router-outlet />
+  </section>
+</div>

@@ -78,20 +78,22 @@ export class JoinPage {
       this.toast.err('Please complete the highlighted fields');
       return;
     }
-    const email = this.email().trim().toLowerCase();
-    const result = this.auth.register({
-      firstName: this.firstName().trim(),
-      lastName: this.lastName().trim(),
-      email,
-      password: this.password(),
-    });
-    if (!result.ok) {
-      this.serverError.set(result.error ?? 'Something went wrong. Please try again.');
-      this.toast.err(result.error ?? 'Something went wrong. Please try again.');
-      return;
-    }
-    this.toast.ok(`Welcome to STRYDE, ${this.firstName().trim()}! Demo code: 482916`);
-    void this.router.navigate(['/verify-email'], { queryParams: { email } });
+    this.auth
+      .register({
+        firstName: this.firstName().trim(),
+        lastName: this.lastName().trim(),
+        email: this.email().trim().toLowerCase(),
+        password: this.password(),
+      })
+      .subscribe((result) => {
+        if (!result.ok) {
+          this.serverError.set(result.error ?? 'Something went wrong. Please try again.');
+          this.toast.err(result.error ?? 'Something went wrong. Please try again.');
+          return;
+        }
+        this.toast.ok(`Welcome to STRYDE, ${this.firstName().trim()}!`);
+        void this.router.navigate(['/profile']);
+      });
   }
 
   protected completeGoogle(user: User): void {

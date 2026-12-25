@@ -112,7 +112,7 @@ export class ProductPage {
   protected readonly related = computed<Product[]>(() => {
     const current = this.product();
     if (!current) return [];
-    const scored = this.catalog.products
+    const scored = this.catalog.products()
       .filter((p) => p.id !== current.id)
       .map((p) => ({
         p,
@@ -129,22 +129,36 @@ export class ProductPage {
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const slug = params.get('slug') ?? '';
-      const found = this.catalog.bySlug(slug);
-      this.product.set(found);
-      this.view.set(0);
-      this.sizeError.set(false);
-      this.guideOpen.set(false);
-      if (found) {
-        this.selectedColor.set(found.colors[0]?.name ?? '');
-        const available = found.sizes.filter((s) => !(found.outOfStockSizes ?? []).includes(s));
-        const preferred = available.includes('L') ? 'L' : available.includes('M') ? 'M' : available[0] ?? null;
-        this.selectedSize.set(found.soldOut ? null : preferred);
-        this.title.setTitle(`${found.name} — STRYDE`);
-      } else {
-        this.selectedSize.set(null);
-        this.title.setTitle('Product not found — STRYDE');
-      }
+      const cached = this.catalog.bySlug(slug);
+      if (cached) this.applyProduct(cached);
+      else this.product.set(undefined);
+
+      this.catalog.fetchProduct(slug).subscribe((fetched) => {
+        if (!fetched) {
+          this.product.set(undefined);
+          this.selectedSize.set(null);
+          this.title.setTitle('Product not found — STRYDE');
+          return;
+        }
+        if (this.product()?.id === fetched.id) {
+          this.product.set(fetched);
+          return;
+        }
+        this.applyProduct(fetched);
+      });
     });
+  }
+
+  private applyProduct(found: Product): void {
+    this.product.set(found);
+    this.view.set(0);
+    this.sizeError.set(false);
+    this.guideOpen.set(false);
+    this.selectedColor.set(found.colors[0]?.name ?? '');
+    const available = found.sizes.filter((size) => !(found.outOfStockSizes ?? []).includes(size));
+    const preferred = available.includes('L') ? 'L' : available.includes('M') ? 'M' : available[0] ?? null;
+    this.selectedSize.set(found.soldOut ? null : preferred);
+    this.title.setTitle(`${found.name} — STRYDE`);
   }
 
   protected setView(index: number): void {

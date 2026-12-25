@@ -100,7 +100,7 @@
         </a>
       </div>
       <div class="grid4">
-        @for (product of suggestions; track product.id) {
+        @for (product of suggestions(); track product.id) {
           <app-product-card [product]="product" />
         }
       </div>
