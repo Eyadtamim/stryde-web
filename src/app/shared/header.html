@@ -72,6 +72,12 @@
         }
       </a>
 
+      @if (auth.isAdmin()) {
+        <a class="admin-link" routerLink="/admin/dashboard" aria-label="Admin dashboard" title="Admin dashboard">
+          Admin
+        </a>
+      }
+
       @if (auth.user(); as user) {
         <a
           class="hicon huser"
@@ -82,7 +88,7 @@
           <span>{{ auth.initials() }}</span>
         </a>
       } @else {
-        <a class="hicon" routerLink="/welcome" aria-label="Sign in or create account" title="Sign in">
+        <a class="hicon" routerLink="/login" aria-label="Sign in or create account" title="Sign in">
           <app-icon name="user" />
         </a>
       }
@@ -138,10 +144,13 @@
         </a>
       </nav>
       <div class="m-menu-foot">
+        @if (auth.isAdmin()) {
+          <a class="btn dark" routerLink="/admin/dashboard" (click)="closePanels()">Admin dashboard</a>
+        }
         @if (auth.isLoggedIn()) {
           <a class="btn dark" routerLink="/profile" (click)="closePanels()">My profile</a>
         } @else {
-          <a class="btn dark" routerLink="/welcome" (click)="closePanels()">Sign in</a>
+          <a class="btn dark" routerLink="/login" (click)="closePanels()">Sign in</a>
         }
         <a class="btn outline" routerLink="/footer" (click)="closePanels()">Help &amp; newsletter</a>
       </div>

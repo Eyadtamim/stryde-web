@@ -3,6 +3,7 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminService, ProductInput } from '../../core/admin.service';
 import { imageUrl } from '../../core/api.config';
+import { friendlyError } from '../../core/errors';
 import { ToastService } from '../../core/toast.service';
 import { Product } from '../../models/models';
 
@@ -212,7 +213,7 @@ export class AdminProductForm {
       error: (error) => {
         this.uploading.set(false);
         input.value = '';
-        this.toast.err(error?.error?.message ?? 'Upload failed');
+        this.toast.err(friendlyError(error, 'That image could not be uploaded. Try another file.'));
       },
     });
   }
@@ -264,7 +265,7 @@ export class AdminProductForm {
       },
       error: (error) => {
         this.saving.set(false);
-        this.toast.err(error?.error?.message ?? 'Could not save that product');
+        this.toast.err(friendlyError(error, 'Could not save that product. Try again in a moment.'));
       },
     });
   }

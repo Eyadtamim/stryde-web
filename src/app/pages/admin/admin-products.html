@@ -18,6 +18,7 @@
   } @else if (products().length === 0) {
     <p class="empty">No products yet. Create the first one.</p>
   } @else {
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Inventory table">
     <table class="table">
       <thead>
         <tr>
@@ -60,5 +61,6 @@
         }
       </tbody>
     </table>
+    </div>
   }
 </div>

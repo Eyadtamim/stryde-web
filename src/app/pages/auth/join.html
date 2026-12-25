@@ -91,8 +91,8 @@
         <label class="check-row">
           <input type="checkbox" name="terms" [checked]="terms()" (change)="setTerms($event)" />
           <span class="box"><app-icon name="check" /></span>
-          I agree to the <a routerLink="/footer">Terms</a> &amp;
-          <a routerLink="/footer">Privacy Policy</a>.
+          I agree to the <a routerLink="/terms">Terms</a> &amp;
+          <a routerLink="/privacy">Privacy Policy</a>.
         </label>
         @if (show('terms')) {
           <span class="err" style="display: block; margin-top: 6px">{{ errors().terms }}</span>

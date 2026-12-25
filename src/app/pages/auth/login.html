@@ -80,13 +80,16 @@
         <app-icon name="arrow-right" />
       </button>
 
-      <div class="demo-hint">
-        <b>Demo account:</b> ziad@example.com · stryde123
-        <button type="button" (click)="fillDemo()">Fill demo account</button>
-      </div>
-
       <div class="or">or</div>
       <app-google-signin (signedIn)="completeGoogle($event)" />
+
+      <button class="btn ghost block guest-btn" type="button" (click)="continueAsGuest()">
+        Continue as guest
+      </button>
+      <p class="guest-note">
+        Browse the store without an account. You will be asked to sign in at checkout or when you open
+        your account.
+      </p>
     </form>
 
     <div class="auth-foot">

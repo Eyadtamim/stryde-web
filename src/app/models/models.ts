@@ -131,10 +131,58 @@ export interface Order {
   promoCode: string | null;
   shippingCost: number;
   total: number;
-  status: 'Confirmed' | 'Packed' | 'Shipped' | 'Delivered';
+  status: 'Confirmed' | 'Packed' | 'Shipped' | 'Delivered' | 'Cancelled';
   statusStep: number;
 }
 
 export function formatMoney(value: number): string {
   return '$' + value.toFixed(2);
+}
+
+export interface AdminStatsTotals {
+  revenue: number;
+  orders: number;
+  units: number;
+  averageOrderValue: number;
+  customers: number;
+  products: number;
+}
+
+export interface AdminStatusRow {
+  status: string;
+  count: number;
+  revenue: number;
+}
+
+export interface AdminRevenuePoint {
+  date: string;
+  revenue: number;
+  orders: number;
+}
+
+export interface AdminTopProduct {
+  productId: string;
+  name: string;
+  slug: string;
+  units: number;
+  revenue: number;
+}
+
+export interface AdminLowStock {
+  id: string;
+  slug: string;
+  name: string;
+  stock: number;
+  price: number;
+  image: string;
+}
+
+export interface AdminStats {
+  range: { days: number; since: string };
+  totals: AdminStatsTotals;
+  ordersByStatus: AdminStatusRow[];
+  revenueSeries: AdminRevenuePoint[];
+  topProducts: AdminTopProduct[];
+  lowStock: AdminLowStock[];
+  recentOrders: Order[];
 }

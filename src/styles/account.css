@@ -1624,3 +1624,15 @@
   flex-wrap: wrap;
   margin-top: 26px;
 }
+
+.guest-btn {
+  margin-top: 12px;
+}
+
+.guest-note {
+  margin: 10px 2px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mut);
+  text-align: center;
+}

@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
 import { isValidEmail } from '../../core/format';
+import { startGuest } from '../../core/guest';
 import { AuthShell } from '../../shared/auth-shell';
 import { GoogleSignIn } from '../../shared/google-signin';
 import { Icon } from '../../shared/icon';
@@ -70,14 +71,6 @@ export class LoginPage {
     return this.attempted() && !!this.errors()[field];
   }
 
-  protected fillDemo(): void {
-    this.email.set('ziad@example.com');
-    this.password.set('stryde123');
-    this.attempted.set(false);
-    this.authError.set('');
-    this.toast.info('Demo account filled in — hit Log in');
-  }
-
   protected submit(event: Event): void {
     event.preventDefault();
     this.attempted.set(true);
@@ -92,13 +85,26 @@ export class LoginPage {
       }
       const user = this.auth.user();
       this.toast.ok(`Welcome back, ${user?.firstName ?? 'friend'}!`);
-      void this.router.navigateByUrl(this.returnUrl());
+      void this.router.navigateByUrl(this.landing());
     });
+  }
+
+  protected continueAsGuest(): void {
+    startGuest();
+    this.toast.info('Browsing as a guest');
+    void this.router.navigateByUrl(this.returnUrl());
   }
 
   protected completeGoogle(user: User): void {
     this.toast.ok(`Welcome back, ${user.firstName || 'friend'}!`);
-    void this.router.navigateByUrl(this.returnUrl());
+    void this.router.navigateByUrl(this.landing());
+  }
+
+  /** Admins go straight to the dashboard; everyone else keeps the returnUrl. */
+  private landing(): string {
+    const target = this.returnUrl();
+    if (this.auth.isAdmin()) return target.startsWith('/admin') ? target : '/admin/dashboard';
+    return target;
   }
 
   private sanitize(value: string | null): string {

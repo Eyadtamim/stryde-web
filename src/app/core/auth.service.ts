@@ -1,9 +1,11 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, catchError, map, of, tap } from 'rxjs';
 import { User } from '../models/models';
 import { apiUrl } from './api.config';
+import { friendlyError } from './errors';
 import { clearToken, readToken, writeToken } from './token.store';
+import { endGuest } from './guest';
 
 export interface RegisterInput {
   firstName: string;
@@ -28,13 +30,6 @@ interface SessionResponse {
   user: User;
 }
 
-function errorMessage(error: unknown, fallback: string): string {
-  if (error instanceof HttpErrorResponse) {
-    return (error.error?.message as string) || fallback;
-  }
-  return fallback;
-}
-
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -54,7 +49,7 @@ export class AuthService {
       tap((session) => this.applySession(session, true)),
       map(() => ({ ok: true })),
       catchError((error) =>
-        of({ ok: false, error: errorMessage(error, 'Something went wrong. Please try again.') }),
+        of({ ok: false, error: friendlyError(error, 'That email already has an account. Try logging in instead.') }),
       ),
     );
   }
@@ -63,7 +58,7 @@ export class AuthService {
     return this.http.post<SessionResponse>(apiUrl('/auth/login'), { email, password }).pipe(
       tap((session) => this.applySession(session, remember)),
       map(() => ({ ok: true })),
-      catchError((error) => of({ ok: false, error: errorMessage(error, 'Incorrect email or password.') })),
+      catchError((error) => of({ ok: false, error: friendlyError(error, 'Incorrect email or password.') })),
     );
   }
 
@@ -71,7 +66,7 @@ export class AuthService {
     return this.http.post<SessionResponse>(apiUrl('/auth/google-demo'), profile).pipe(
       tap((session) => this.applySession(session, true)),
       map(() => ({ ok: true })),
-      catchError((error) => of({ ok: false, error: errorMessage(error, 'Google sign-in failed.') })),
+      catchError((error) => of({ ok: false, error: friendlyError(error, 'Google sign-in failed. Try again in a moment.') })),
     );
   }
 
@@ -79,7 +74,7 @@ export class AuthService {
     return this.http.post<SessionResponse>(apiUrl('/auth/google'), { accessToken }).pipe(
       tap((session) => this.applySession(session, true)),
       map(() => ({ ok: true })),
-      catchError((error) => of({ ok: false, error: errorMessage(error, 'Google sign-in failed.') })),
+      catchError((error) => of({ ok: false, error: friendlyError(error, 'Google sign-in failed. Try again in a moment.') })),
     );
   }
 
@@ -111,7 +106,7 @@ export class AuthService {
         tap((session) => this.applySession(session, true)),
         map(() => ({ ok: true })),
         catchError((error) =>
-          of({ ok: false, error: errorMessage(error, 'We could not reset your password.') }),
+          of({ ok: false, error: friendlyError(error, 'We could not reset your password.') }),
         ),
       );
   }
@@ -123,6 +118,7 @@ export class AuthService {
   }
 
   private applySession(session: SessionResponse, persistent: boolean): void {
+    endGuest();
     writeToken(session.token, persistent);
     this.token.set(session.token);
     this.user.set(session.user);

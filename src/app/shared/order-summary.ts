@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CartService } from '../core/cart.service';
 import { DeliveryMethod, formatMoney } from '../models/models';
 import { Icon } from './icon';
 
 @Component({
   selector: 'app-order-summary',
-  imports: [Icon],
+  imports: [Icon, RouterLink],
   templateUrl: './order-summary.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

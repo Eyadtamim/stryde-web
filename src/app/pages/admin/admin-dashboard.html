@@ -1,0 +1,162 @@
+<header class="head">
+  <div>
+    <h1>Overview</h1>
+    <p>Store performance · last {{ days() }} days</p>
+  </div>
+  <div class="toolbar">
+    <div class="field">
+      <label for="dash-range">Range</label>
+      <select id="dash-range" [value]="days()" (change)="setRange($event)">
+        @for (range of ranges; track range) {
+          <option [value]="range" [selected]="range === days()">Last {{ range }} days</option>
+        }
+      </select>
+    </div>
+    <button type="button" class="btn ghost" (click)="reload()" [disabled]="loading()">Refresh</button>
+    <a class="btn" routerLink="/admin/products/new">New product</a>
+  </div>
+</header>
+
+@if (loading() && !stats()) {
+  <p class="empty">Loading overview…</p>
+} @else if (stats(); as data) {
+  <div class="kpis">
+    <article class="kpi">
+      <span class="kpi-label">Revenue</span>
+      <strong>{{ money(data.totals.revenue) }}</strong>
+      <span class="kpi-sub">{{ data.totals.units }} units sold</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi-label">Orders</span>
+      <strong>{{ data.totals.orders }}</strong>
+      <span class="kpi-sub">{{ money(data.totals.averageOrderValue) }} average</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi-label">Customers</span>
+      <strong>{{ data.totals.customers }}</strong>
+      <span class="kpi-sub">registered accounts</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi-label">Products</span>
+      <strong>{{ data.totals.products }}</strong>
+      <span class="kpi-sub">{{ data.lowStock.length }} low on stock</span>
+    </article>
+  </div>
+
+  <section class="card panel">
+    <div class="panel-head">
+      <h2>Revenue</h2>
+      <span class="sub">{{ peak() > 0 ? 'peak ' + money(peak()) : 'no revenue yet' }}</span>
+    </div>
+    <div class="chart">
+      @for (point of data.revenueSeries; track point.date; let index = $index) {
+        <div class="bar-col" [title]="dayLabel(point.date) + ' · ' + money(point.revenue)">
+          <div class="bar" [style.height]="barHeight(point)"></div>
+          <span class="bar-x">{{ showLabel(index, data.revenueSeries.length) ? dayLabel(point.date) : '' }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <div class="split">
+    <section class="card panel">
+      <div class="panel-head">
+        <h2>Orders by status</h2>
+        <span class="sub">{{ statusTotal() }} orders</span>
+      </div>
+      <ul class="status-list">
+        @for (row of data.ordersByStatus; track row.status) {
+          <li>
+            <div class="status-top">
+              <span class="status-name">{{ row.status }}</span>
+              <span class="status-count">{{ row.count }}</span>
+            </div>
+            <div class="meter"><i [style.width.%]="share(row.count)"></i></div>
+            <span class="sub">{{ money(row.revenue) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <h2>Top products</h2>
+        <a class="sub link" routerLink="/admin/products">All products</a>
+      </div>
+      @if (data.topProducts.length === 0) {
+        <p class="empty">No sales yet.</p>
+      } @else {
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Units</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of data.topProducts; track product.productId) {
+              <tr>
+                <td class="name">{{ product.name }}</td>
+                <td>{{ product.units }}</td>
+                <td>{{ money(product.revenue) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  </div>
+
+  <div class="split">
+    <section class="card panel">
+      <div class="panel-head">
+        <h2>Low stock</h2>
+        <span class="sub">5 or fewer</span>
+      </div>
+      @if (data.lowStock.length === 0) {
+        <p class="empty">Everything is stocked.</p>
+      } @else {
+        <ul class="stock-list">
+          @for (product of data.lowStock; track product.id) {
+            <li>
+              <a routerLink="/admin/products/{{ product.id }}/edit">{{ product.name }}</a>
+              <span class="pill" [class.out]="product.stock === 0">{{ product.stock }} left</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <h2>Recent orders</h2>
+        <a class="sub link" routerLink="/admin/orders">All orders</a>
+      </div>
+      @if (data.recentOrders.length === 0) {
+        <p class="empty">No orders yet.</p>
+      } @else {
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Placed</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of data.recentOrders; track order.id) {
+              <tr>
+                <td class="name">{{ order.id }}</td>
+                <td class="sub">{{ placedOn(order.createdAt) }}</td>
+                <td>{{ money(order.total) }}</td>
+                <td><span class="badge">{{ order.status }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  </div>
+}

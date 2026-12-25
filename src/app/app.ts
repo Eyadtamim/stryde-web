@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Footer } from './shared/footer';
 import { Header } from './shared/header';
@@ -30,10 +30,15 @@ export class App {
   }
 
   private syncChrome(): void {
-    let route = this.router.routerState.snapshot.root;
-    while (route.firstChild) route = route.firstChild;
-    const hideChrome = !!route.data['hideChrome'];
+    let route: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
+    let hideChrome = false;
+    let hideFooter = false;
+    while (route) {
+      hideChrome = hideChrome || !!route.data['hideChrome'];
+      hideFooter = hideFooter || !!route.data['hideFooter'];
+      route = route.firstChild;
+    }
     this.hideHeader.set(hideChrome);
-    this.hideFooter.set(hideChrome || !!route.data['hideFooter']);
+    this.hideFooter.set(hideChrome || hideFooter);
   }
 }

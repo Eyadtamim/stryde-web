@@ -16,7 +16,8 @@ import { Icon } from './icon';
         <div class="flinks">
           <a routerLink="/footer">Support</a>
           <a routerLink="/footer">Shipping &amp; returns</a>
-          <a routerLink="/footer">Privacy</a>
+          <a routerLink="/privacy">Privacy</a>
+          <a routerLink="/terms">Terms</a>
         </div>
       </div>
 

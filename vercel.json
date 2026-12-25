@@ -5,6 +5,10 @@
   "outputDirectory": "dist/stryde-web/browser",
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://stryde-07g7.onrender.com/api/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

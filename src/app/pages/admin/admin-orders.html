@@ -22,6 +22,7 @@
   } @else if (orders().length === 0) {
     <p class="empty">No orders yet.</p>
   } @else {
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Orders table">
     <table class="table">
       <thead>
         <tr>
@@ -59,5 +60,6 @@
         }
       </tbody>
     </table>
+    </div>
   }
 </div>

@@ -110,7 +110,7 @@ export class FooterPage {
   protected resetSubscription(): void {
     this.subscribedEmail.set('');
     writeStorage(NEWSLETTER_KEY, '');
-    this.toast.info('You have been unsubscribed from the demo newsletter');
+    this.toast.info('You are unsubscribed from the newsletter');
   }
 
   protected onLink(link: FooterLink): void {
@@ -129,7 +129,7 @@ export class FooterPage {
     }
     switch (link.action) {
       case 'support':
-        this.toast.info('Support — email support@stryde.example (Mon–Sat, 9am–6pm). Demo link.');
+        this.toast.info('Support — email ziadelsahy72@gmail.com (Mon–Sat, 9am–6pm).');
         break;
       case 'shipping':
         this.toast.info('Free standard shipping over $75 · Express $12 · Free returns within 30 days.');
@@ -138,10 +138,10 @@ export class FooterPage {
         this.toast.info('Open any product page and tap “Size guide” for full EU/US apparel & shoe charts.');
         break;
       case 'contact':
-        this.toast.info('Contact us — hello@stryde.example. We reply within one business day.');
+        this.toast.info('Contact us — ziadelsahy72@gmail.com. We reply within one business day.');
         break;
       default:
-        this.toast.info(`${link.label} — this page isn't part of the demo yet.`);
+        this.toast.info(`${link.label} — that page is coming soon. Email ziadelsahy72@gmail.com if you need it now.`);
     }
   }
 }

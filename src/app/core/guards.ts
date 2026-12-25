@@ -4,6 +4,7 @@ import { AuthService } from './auth.service';
 import { CartService } from './cart.service';
 import { CheckoutService } from './checkout.service';
 import { ToastService } from './toast.service';
+import { isGuest } from './guest';
 
 export const bagNotEmptyGuard: CanActivateFn = () => {
   const cart = inject(CartService);
@@ -27,6 +28,13 @@ export const shippingEnteredGuard: CanActivateFn = () => {
     return router.createUrlTree(['/checkout/shipping']);
   }
   return true;
+};
+
+/** Storefront routes need a session: visitors start at the login screen. */
+export const storefrontGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  if (auth.isLoggedIn() || isGuest()) return true;
+  return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
 export const authGuard: CanActivateFn = (_route, state) => {

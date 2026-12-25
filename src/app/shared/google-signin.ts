@@ -10,6 +10,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { environment } from '../../environments/environment';
 import { AuthService, GoogleProfile } from '../core/auth.service';
 import { isValidEmail } from '../core/format';
 import { GOOGLE_CLIENT_ID } from '../core/google-config';
@@ -598,6 +599,10 @@ export class GoogleSignIn {
     if (this.busy()) return;
     if (GOOGLE_CLIENT_ID) {
       this.startRealGoogle();
+      return;
+    }
+    if (environment.production) {
+      this.toast.err('Google sign-in is not configured yet.');
       return;
     }
     this.resetChooser();

@@ -42,7 +42,7 @@
       @if (hasError()) {
         <div class="news-msg err" role="alert">
           <app-icon name="alert" />
-          Please enter a valid email address — e.g. you@example.com
+          Please enter a valid email address.
         </div>
       }
     }
@@ -104,8 +104,8 @@
 
     <div class="f19-legal">
       <div class="bl">
-        <button type="button" (click)="onLink({ label: 'Privacy' })">Privacy</button>
-        <button type="button" (click)="onLink({ label: 'Terms' })">Terms</button>
+        <a routerLink="/privacy">Privacy</a>
+        <a routerLink="/terms">Terms</a>
         <button type="button" (click)="onLink({ label: 'Cookies' })">Cookies</button>
         <button type="button" (click)="onLink({ label: 'Accessibility' })">Accessibility</button>
       </div>
