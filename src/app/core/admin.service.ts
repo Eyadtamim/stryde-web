@@ -65,7 +65,11 @@ export class AdminService {
   }
 
   deleteProduct(id: string): Observable<{ deleted: boolean }> {
-    return this.http.delete<{ deleted: boolean }>(apiUrl(`/products/${encodeURIComponent(id)}`));
+    // Hard delete: the API soft-deletes by default (isActive=false), which left the row in this
+    // admin list because it loads with includeInactive=true. Ask for the real delete instead.
+    return this.http.delete<{ deleted: boolean }>(
+      apiUrl(`/products/${encodeURIComponent(id)}?hard=true`),
+    );
   }
 
   uploadImage(file: File): Observable<UploadedImage> {
