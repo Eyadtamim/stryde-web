@@ -16,6 +16,8 @@ export class FavoritesPage {
   private readonly catalog = inject(CatalogService);
   protected readonly favorites = inject(FavoritesService);
 
+  protected readonly pending = computed(() => !this.catalog.loaded() && !this.catalog.error());
+
   protected readonly items = computed(() =>
     this.favorites
       .ids()

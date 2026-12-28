@@ -54,17 +54,25 @@
           }
         </article>
       } @empty {
-        <div class="empty-state fav-empty">
-          <span class="es-icon"><app-icon name="heart" /></span>
-          <h2 class="display">No favorites yet</h2>
-          <p>
-            Tap the heart on anything you love and it'll wait for you here — ready when you are.
-          </p>
-          <div class="es-actions">
-            <a class="btn primary lg" routerLink="/category/bestsellers">Explore best sellers</a>
-            <a class="btn outline lg" routerLink="/category/new">New arrivals</a>
+        @if (pending()) {
+          <div class="empty-state fav-empty" role="status" aria-live="polite">
+            <span class="es-icon"><span class="spinner" aria-hidden="true"></span></span>
+            <h2 class="display">Loading your favorites…</h2>
+            <p>Waking the store up. This can take a few seconds.</p>
           </div>
-        </div>
+        } @else {
+          <div class="empty-state fav-empty">
+            <span class="es-icon"><app-icon name="heart" /></span>
+            <h2 class="display">No favorites yet</h2>
+            <p>
+              Tap the heart on anything you love and it'll wait for you here — ready when you are.
+            </p>
+            <div class="es-actions">
+              <a class="btn primary lg" routerLink="/category/bestsellers">Explore best sellers</a>
+              <a class="btn outline lg" routerLink="/category/new">New arrivals</a>
+            </div>
+          </div>
+        }
       }
     </div>
 
