@@ -38,6 +38,7 @@ export class ProductPage {
   private readonly title = inject(Title);
 
   protected readonly product = signal<Product | undefined>(undefined);
+  protected readonly loading = signal(true);
   protected readonly view = signal(0);
   protected readonly selectedColor = signal('');
   protected readonly selectedSize = signal<string | null>(null);
@@ -131,9 +132,13 @@ export class ProductPage {
       const slug = params.get('slug') ?? '';
       const cached = this.catalog.bySlug(slug);
       if (cached) this.applyProduct(cached);
-      else this.product.set(undefined);
+      else {
+        this.product.set(undefined);
+        this.loading.set(true);
+      }
 
       this.catalog.fetchProduct(slug).subscribe((fetched) => {
+        this.loading.set(false);
         if (!fetched) {
           this.product.set(undefined);
           this.selectedSize.set(null);

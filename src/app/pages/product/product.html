@@ -191,6 +191,19 @@
 
     <app-size-guide [open]="guideOpen()" (closed)="guideOpen.set(false)" />
   </div>
+} @else if (loading()) {
+  <div class="page-pad page-enter">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span class="sep">/</span>
+      <b>Loading</b>
+    </nav>
+    <div class="empty-state" role="status" aria-live="polite">
+      <span class="es-icon"><span class="spinner" aria-hidden="true"></span></span>
+      <h2 class="display">Loading this style…</h2>
+      <p>Waking the store up. This can take a few seconds.</p>
+    </div>
+  </div>
 } @else {
   <div class="page-pad page-enter">
     <nav class="crumb" aria-label="Breadcrumb">
