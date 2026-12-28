@@ -51,6 +51,12 @@
         <a class="sugg-chip" routerLink="/ai-stylist"><app-icon name="sparkle" /> Ask the AI stylist</a>
       </div>
     </div>
+  } @else if (pending()) {
+    <div class="empty-state" role="status" aria-live="polite">
+      <span class="es-icon"><span class="spinner" aria-hidden="true"></span></span>
+      <h2 class="display">Searching the store…</h2>
+      <p>Waking the store up. This can take a few seconds.</p>
+    </div>
   } @else if (results().length) {
     <div class="search-head" aria-live="polite">
       <p class="page-sub" style="margin-top: 22px; font-size: 13px">

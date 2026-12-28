@@ -35,6 +35,7 @@ export class SearchPage {
 
   protected readonly results = computed(() => this.catalog.search(this.query()));
   protected readonly hasQuery = computed(() => this.query().trim().length > 0);
+  protected readonly pending = computed(() => !this.catalog.loaded() && !this.catalog.error());
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
