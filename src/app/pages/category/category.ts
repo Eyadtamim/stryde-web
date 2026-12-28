@@ -62,6 +62,7 @@ export class CategoryPage {
 
   protected readonly slug = signal('');
   protected readonly config = computed(() => this.catalog.categoryConfig(this.slug()));
+  protected readonly pending = computed(() => !this.catalog.loaded() && !this.catalog.error());
   protected readonly baseProducts = computed<Product[]>(() =>
     this.config() ? this.catalog.byCategory(this.slug() as CategorySlug) : [],
   );

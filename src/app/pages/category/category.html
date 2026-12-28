@@ -220,7 +220,13 @@
       </div>
     }
 
-    @if (filtered().length) {
+    @if (pending()) {
+      <div class="empty-state" role="status" aria-live="polite">
+        <span class="es-icon"><span class="spinner" aria-hidden="true"></span></span>
+        <h2 class="display">Loading the collection…</h2>
+        <p>Waking the store up. This can take a few seconds.</p>
+      </div>
+    } @else if (filtered().length) {
       <p class="results-note" aria-live="polite">
         Showing {{ visibleProducts().length }} of {{ filtered().length }}
         {{ filtered().length === 1 ? 'product' : 'products' }}
